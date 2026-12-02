@@ -268,6 +268,9 @@ xinfan_xingzhugeguo: ["female", "qun", 3, ["xinfan_chenyuan", "xinfan_chaotuo"],
 //星周宣
 xinfan_xingzhouxuan: ["male", "wei", 3, ["xinfan_wuwei", "xinfan_qingmeng"], ["ext:阴阳师杀/fenbao/yys/juesebao/xingfan/xinfan_xingzhouxuan.jpg"]],
 
+//星陆逊
+xinfan_xingluxun: ["male", "wu", 3, ["xinfan_xinglianying", "xinfan_xingmouke"], ["ext:阴阳师杀/fenbao/yys/juesebao/xingfan/xinfan_xingluxun.jpg"]],
+
 //异戒神将
 //侠隐江湖-宇智波佐助
 xinfan_xiayuzhibozuozhu: ["male", "qun",4,["xinfa_xiazyanhuang","xinfa_xiazyujie","xinfa_xiazjingzhe","xinfan_xiazbianzhen"], ["ext:阴阳师杀/fenbao/yys/juesebao/yjsj/xiayuzhibozuozhu/xinfan_xiayuzhibozuozhu.jpg"]],

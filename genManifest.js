@@ -4,8 +4,8 @@ const crypto = require('crypto');
 
 const EXT_DIR = './';          // 脚本放在扩展根目录运行
 const OUTPUT = 'manifest.json';
-const VERSION = '0.72.8';      // 版本号，每次更新请修改
-const UPDATE_NOTE = '0.72.8：，大整合'; // 更新说明
+const VERSION = '0.76.8';      // 版本号，每次更新请修改
+const UPDATE_NOTE = '0.76.8：，星陆逊'; // 更新说明
 
 // 递归获取所有文件相对路径
 function walkDir(dir, baseDir, fileList = []) {

@@ -9117,7 +9117,52 @@ xinfan_xianzhen: {
         },
 
         //星繁
-                             //星周宣
+        //星陆逊
+            xinfan_xinglianying:{
+            forced: true,
+            priority:1,
+            audio: "sbqianxun",
+            trigger: {
+                player: ['useCardAfter', 'respondAfter'],
+            },
+            filter(event, player) {
+                if (!player.countCards("h")) {
+                    return true;
+                }
+                var suit = get.suit(event.card, false);
+                if (suit == "none") {
+                    return true;
+                }
+                return !player.hasCard(function (card) {
+                    return get.suit(card, player) == suit;
+                }, "h");    
+            },    
+            async content(event,trigger,player){
+                player.draw();
+            },  
+            },
+            xinfan_xingmouke:{
+            trigger: {
+                global: 'useCard2',
+            },
+            audio: "twniwo",
+            round: 1,
+            async content(event,trigger,player){
+                trigger.cancel();
+                if(['basic', 'trick'].includes(get.type(trigger.card))){
+                    await player.chooseUseTarget(
+                    {
+                        name: trigger.card?.name,
+                        nature: trigger.card?.nature,
+                    },
+                    false,
+                    `###谋克###是否视为使用一张同名牌（${get.translation(trigger.card?.name)}）？`
+                    );
+                }
+            },
+            },
+
+        //星周宣
     xinfan_wuwei: {
         enable: ['chooseToUse', 'chooseToRespond'],
         usable: 1,
@@ -9224,7 +9269,7 @@ xinfan_xianzhen: {
         },
     },
     xinfan_qingmeng: {
-                                    audio: "dczhanmeng",
+        audio: "dczhanmeng",
         round: 1,
         trigger: {
             global: 'phaseEnd',

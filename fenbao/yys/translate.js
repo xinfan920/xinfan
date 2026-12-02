@@ -707,6 +707,12 @@ xinfan_wuwei_discard: '请弃置一张同类别的手牌，否则，本回合内
 xinfan_qingmeng: '清梦',
 xinfan_qingmeng_info: '每轮一次，一名角色回合结束后，你可以令一名角色执行一个不能使用或打出手牌的回合。',
 
+xinfan_xingluxun: "星陆逊",
+xinfan_xinglianying: '连营',
+xinfan_xinglianying_info: '锁定技,当你使用或打出的牌结算后，若你手牌中无同花色牌，则你摸1张牌。',
+xinfan_xingmouke: '谋克',
+xinfan_xingmouke_info: '每轮一次，你可以令一名角色使用的牌无效，若为基本牌或普通锦囊牌，则你可以视为使用一张同名牌。',
+
 //异戒神将
 
 xinfan_xiayuzhibozuozhu: "佐助",
