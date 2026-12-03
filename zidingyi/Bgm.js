@@ -51,7 +51,7 @@ const Bgms = {
 			},lu2,name,tu);	
 			game.playBgmOL(`ext:${lu}${name}.mp3`);
 			if(lib.config.extension_阴阳师杀_xinfan_Bgm == 2){
-				game.broadcastAll((lu2,name,tu) => {
+				game.broadcastAll(() => {
 				ui.backgroundMusic.addEventListener('ended', () => {
 					var list2 = [
 					"Broken Hero","fengmozhishi","huanshidejintou","huasiji","kongxiang","lidaozhige",
@@ -82,7 +82,7 @@ const Bgms = {
         			_status.tempMusic = `ext:${lu}${name}.mp3`;
 					game.playBackgroundMusic();
     			});
-				},lu2,name,tu);	
+				});	
 			}
 		},
 	},
