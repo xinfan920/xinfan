@@ -53,6 +53,17 @@ const Bgms = {
 			if(lib.config.extension_阴阳师杀_xinfan_Bgm == 2){
 				game.broadcastAll((lu2,name,tu) => {
 				ui.backgroundMusic.addEventListener('ended', () => {
+					var list2 = [
+					"Broken Hero","fengmozhishi","huanshidejintou","huasiji","kongxiang","lidaozhige",
+					"shenzhijiangzhi","weimingzhizui","xianyuezhixia","xingchenzhilv","xinshengqimian",
+					"yanhuozhilv","huazuoqingyan","jingjimeigui","kugushizhang","luhaiweiwang","xueyu",
+					"shayushenghua","zhanyushijiejintou"
+				];
+				if("qlwh" in lib.characterPack){
+					var list3 = [
+						"麟趾马蹄金","天球仪","天王石刻","铜壶滴漏"
+					];
+				}
             	    if(lib.config.extension_阴阳师杀_xinfan_Bgms == 0 && "qlwh" in lib.characterPack){
 						var num = Math.floor(Math.random() * 2) + 1;
 					}

@@ -743,11 +743,7 @@ const skills = {
             async cost(event, trigger, player) {
                 event.result = await player
                     .chooseTarget(get.prompt2(event.skill), (card, player, target) => {
-                        return !player
-                            .getRoundHistory("useSkill", evt => {
-                                return evt.skill == "xinfan_beirihui" && evt.targets?.includes(target);
-                            }, 1)
-                            .length;
+                        return !target.hasMark('xinfan_beirihui');
                     })
                     .set("ai", target => {
                         const player = get.player();
@@ -755,9 +751,13 @@ const skills = {
                         return att;
                     })
                     .forResult();
+                    for (const target of game.filterPlayer()) {
+                    target.clearMark('xinfan_beirihui');
+                }
             },
             async content(event, trigger, player) {
                 const target = event.targets[0];
+                target.addMark("xinfan_beirihui");
                 player.logSkill(event.name, target);
                 target.addTempSkill("diaohulishan", "roundEnd");
                 target
