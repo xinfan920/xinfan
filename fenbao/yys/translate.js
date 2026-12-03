@@ -317,7 +317,7 @@ xinfan_huihuiye_info: '当一名角色准备阶段开始时或受到伤害后，
 xinfan_geye: "葛叶", 
 xinfan_gehuanhua_info: `锁定技，其他角色回合开始时，你 ${get.poptip("xinfan_gehuaxing")} 为其。`,
 xinfan_geheshou: '合守',
-xinfan_geheshou_info: '出牌阶段限一次，你可以一名角色下次受到的伤害（重复获得叠加次数），然后，你可以发动其一个非特殊技能的，主动技或阶段开始时触发的被动技。',
+xinfan_geheshou_info: '出牌阶段限一次，你可以令一名角色获得1枚“合守”标记(受到伤害时，改为移除1枚标记)，若此时场上该标记数量不小于3，你可以清空“合守”标记，分配等量点伤害。',
 xinfan_gehuaxing: '化形',
 xinfan_gehuaxing_info: '本回合内获得其技能，且可以观看并使用其手牌。',
 xinfan_gehuanhua: '幻化',
@@ -711,7 +711,7 @@ xinfan_xingluxun: "星陆逊",
 xinfan_xinglianying: '连营',
 xinfan_xinglianying_info: '锁定技,当你使用或打出的牌结算后，若你手牌中无同花色牌，则你摸1张牌。',
 xinfan_xingmouke: '谋克',
-xinfan_xingmouke_info: '每轮一次，你可以令一名角色使用的牌无效，若为基本牌或普通锦囊牌，则你可以视为使用一张同名牌。',
+xinfan_xingmouke_info: '每轮内每名角色限一次，你可以令一名角色使用的牌无效，若为基本牌或普通锦囊牌，则你可以视为使用一张同名牌。',
 
 //异戒神将
 
@@ -723,7 +723,7 @@ xinfa_xiazyujie_info: `每回合一次，需要时，你可以视为使用一张
 xinfa_xiazjingzhe: "惊蛰",
 xinfa_xiazjingzhe_info:`每回合一次，需要时，你可以视为使用一张【无懈可击】。若你本回合内使用的上一张牌为基本牌/锦囊牌，则改为【酒】/【过河拆桥】。`,
 xinfan_xiazbianzhen: "变阵",
-xinfan_xiazbianzhen_info:`当你发动“炎凰”或“御劫”或“惊蛰”后，你可以无次数限制的使用一张牌，以此法使用牌时，本回合内“炎凰”和“御劫”和“惊蛰”和“变阵”失效。`,
+xinfan_xiazbianzhen_info:`当你发动“炎凰”或“御劫”或“惊蛰”后，你可以无次数限制的使用一张牌，以此法使用牌时，本回合内你的技能失效。`,
 
 
 };

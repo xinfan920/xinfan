@@ -6,7 +6,7 @@ export async function precontent() {
 	lib.arenaReady.push(function () {
 		//至臻
 		const pj_prestige = [
-			"xinfan_geye","xinfan_xiuluoguitongwan","xinfan_tianyuyuzhan","xinfan_wunvzhiyuan"
+			"xinfan_xiuluoguitongwan","xinfan_tianyuyuzhan","xinfan_wunvzhiyuan"
 		];
 		//传说 SSS
 		var pj_sss = [
@@ -28,7 +28,7 @@ export async function precontent() {
 		//精品 S
 		var pj_s = [
             "xinfan_longjue","xinfan_tianrenjianxinguiqie","xinfan_mengshanbaizangzhu","xinfan_guiwangjiutuntongzi","xinfan_xingwangyi",
-            "xinfan_huangkulou","xinfan_xiaolanghuangchuanzhizhu","xinfan_daoheshenyuzhuanjing","xinfan_lieguanyu",
+            "xinfan_huangkulou","xinfan_xiaolanghuangchuanzhizhu","xinfan_daoheshenyuzhuanjing","xinfan_lieguanyu","xinfan_geye",
 		];
 		//平凡
 		var pj_a = [
