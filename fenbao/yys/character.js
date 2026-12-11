@@ -207,10 +207,10 @@ xinfan_liepangtong: ["male", "shu", 3, ["xinfan_lianhuan", "xinfan_niepan"], ["e
 
 //烈高顺
 xinfan_liegaoshun: ["male","qun",  4, ["xinfan_xianzhen", "xinfan_yongjue"], ["ext:阴阳师杀/fenbao/yys/juesebao/wulie/xinfan_liegaoshun.jpg"]],
-
-xinfan_liewolongzhugeliang: ["male", "shu", 3, ["xinfan_liangtianshu", "xinfan_liangqihe"], ["ext:阴阳师杀/fenbao/yys/juesebao/wulie/xinfan_liewolongzhugeliang.png"]], 
-
 //烈卧龙诸葛亮
+xinfan_liewolongzhugeliang: ["male", "shu", 3, ["xinfan_liangtianshu", "xinfan_liangqihe"], ["ext:阴阳师杀/fenbao/yys/juesebao/wulie/xinfan_liewolongzhugeliang.jpg"]], 
+
+
 //星繁
 //星孙坚
 xinfan_xingsunjian: ["male", "wu", 4, ["xinfan_yinghun"],["ext:阴阳师杀/fenbao/yys/juesebao/xingfan/xinfan_xingsunjian.jpg"]],
