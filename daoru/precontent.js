@@ -2,6 +2,7 @@ import { lib, game, ui, get, ai, _status } from '../../../noname.js';
 
 //扩展预代码-大部分文件都在此处导入游戏
 export async function precontent() {
+	lib.init.css(lib.assetURL + "extension/阴阳师杀/fenbao/yys", "style");
 	//武将评级
 	lib.arenaReady.push(function () {
 		//至臻

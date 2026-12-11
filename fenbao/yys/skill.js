@@ -1,6 +1,7 @@
-import { lib, game, ui, get, ai, _status } from "../../../../noname.js";
+import { lib, game, ui, get, _status } from "../../../../noname.js";
+import { createAllocation, allocateContent, openAllocation } from "./allocation.js";
 
-/** @type { importCharacterConfig['skill'] } */
+lib.element.player.xinfan_liangqihe_allocate = createAllocation;
 
 const watchers = new Map();
 const mirrors = new Map(), stateReaders = new Map();
@@ -128,6 +129,15 @@ function availableCards(player, event = get.event()) {
 }
 function canUse(player, event) {
 	return !player.hasSkill("xinfan_liangtianshu_used") && (!game.online || event.xinfan_liangtianshu_ready !== false);
+}
+
+// 校验客机返回的分配结果：每枚火焰恰好一次，伤害总量固定为X。
+export function damagePlan(moved, targets, num) {
+	if (!Array.isArray(moved) || moved.length !== targets.length + 1 || !moved.every(Array.isArray) || moved[0].length) return null;
+	const tokens = moved.flat();
+	if (tokens.length !== num || tokens.some(t => !Array.isArray(t) || t[2] !== "xinfan_liangqihe_fire" || !Number.isInteger(t[1]) || t[1] < 1 || t[1] > num)
+		|| new Set(tokens.map(t => t[1])).size !== num) return null;
+	return targets.map((target, i) => ({ target, num: moved[i + 1].length })).filter(item => item.num > 0);
 }
 
 const skills = {
@@ -6390,7 +6400,7 @@ const skills = {
     //武烈
     //烈卧龙诸葛亮
 	xinfan_liangtianshu: {
-        audio: "sbguanxing",
+        audio: "sbhguanxing",
 		enable: ["chooseToUse", "chooseToRespond"],
 		init: startView, onremove: stopView, ondisable: true,
 		startView, renderView, closeView, getCards: availableCards,
@@ -6487,99 +6497,76 @@ const skills = {
 			result: { player: 1 },
 		},
 	},
-    xinfan_liangqihe: {
-    audio: "sbhuoji",
-        enable: 'phaseUse',
-        usable: 1,
-        filterTarget(card, player, target) {
-            return target != player && target.countCards('he') > 0;
-        },
-        filterCard: true,
-        lose: false,
-        discard: false,
-        position: 'seh',
-        async content(event, trigger, player) {
-            const cards = event.cards;
-            const card = cards[0];
-            const card2 = get.cards(1, true)[0];
-            const target = event.target;
-            await player.showCards(cards, '气合');
-            await player.showCards([card2], '牌堆顶');
-            let num = 0;
-            if (get.color(card) == get.color(card2)) {
-                num++;
-                await player.gain(card2, 'gain2');
-            }
-            const next = await target
-                .chooseCard('###气合###请选择一张手牌进行展示！','seh',true)
-                .set('ai', card => {
-                    const { player, setting } = get.event();
-                    if (get.attitude(player, setting[0]) > 0) return get.color(card) == get.color(setting[1]) ? 1 : 0.1;
-                    if (get.attitude(player, setting[0]) <= 0) return get.color(card) != get.color(setting[1]) ? 1 : 0.1;
-                    return 0.1;
-                })
-                .set('setting', [player, card])
-                .forResult();
-            if (next.bool) {
-                await target.showCards(next.cards, '气合');
-                if (get.color(card) == get.color(next.cards[0])) {
-                    num++;
-                }
-                       await player.gain(next.cards, 'giveAuto');
-            }
-            if (num > 0) {
-                await player.draw(num);
-                const maps = {};
-                while (num > 0) {
-                    const  result  = await player.chooseTarget(`###气合###请选择分配伤害的目标（剩余${num}点）`, 1).set('ai', target => {
-                        const player = get.player();
-                        return get.damageEffect(target, player, player);
-                    }).forResult();
-                    if (result.bool) {
-                        const next2 =
-                            num == 1
-                                ? {
-                                      bool: true,
-                                      numbers: [1],
-                                  }
-                                : await player
-                                      .chooseNumbers('气合', [{ prompt: '请选择你要分配数值', min: 1, max: num }], true)
-                                      .set('processAI', () => {
-                                          return [get.event().numz];
-                                      })
-                                      .set('numz', num)
-                                      .forResult();
-                        if (next2.bool) {
-                            const num2 = next2.numbers?.[0];
-                            maps[result.targets[0].playerid] = (maps[result.targets[0].playerid] || 0) + num2;
-                            num -= num2;
-                        }
-                    } else {
-                        break;
-                    }
-                }
-                if (Object.keys(maps).length) {
-                    for (const target of game.filterPlayer()) {
-                        if (maps[target.playerid]) {
-                            await target.damage(maps[target.playerid], 'fire');
-                        }
-                    }
-                }
-            }
-        },
-        ai: {
-            order: 10,
-            result: {
-                target(player, target) {
-                    if (get.attitude(player, target) > 0) {
-                        return 1;
-                    }
-                    if (player.getFriends().length) return 0;
-                    return 1;
-                },
-            },
-        },
-    },  
+	xinfan_liangqihe: {
+        audio: "sbhuoji",
+		allocateContent, openAllocation,
+		enable: "phaseUse", usable: 1,
+		filter(event, player) { return player.countCards("h") > 0 && game.hasPlayer(target => target !== player && target.countCards("h") > 0); },
+		position: "h", filterCard: true, selectCard: 1, discard: false, lose: false, delay: false,
+		check(card) { return 6 - get.value(card); },
+		async content(event, trigger, player) {
+			const own = event.cards[0], color = get.color(own, player), shown = [own], colors = [];
+			await player.showCards([own], "气合：展示手牌");
+			if (!player.isIn()) return;
+			const top = get.cards(1);
+			if (top.length) {
+				await game.cardsGotoOrdering(top);
+				shown.push(top[0]);
+				colors.push(get.color(top[0], false));
+				await player.showCards(top, "气合：展示牌堆顶牌");
+			}
+			if (!player.isIn()) return;
+			if (game.hasPlayer(target => target !== player && target.countCards("h") > 0)) {
+				const result = await player.chooseTarget("气合：令一名其他角色展示一张手牌", true,
+					(card, player, target) => target !== player && target.countCards("h") > 0)
+					.set("ai", target => -get.attitude(get.player(), target)).forResult();
+				const target = result.targets?.[0];
+				if (target?.isIn() && target.countCards("h")) {
+					const reveal = await target.chooseCard("气合：展示一张手牌，该牌将由烈卧龙诸葛获得", "h", true)
+						.set("ai", card => 6 - get.value(card)).forResult();
+					if (reveal.cards?.length) {
+						const card = reveal.cards[0];
+						shown.push(card);
+						colors.push(get.color(card, target));
+						await target.showCards([card], "气合：展示手牌");
+					}
+				}
+			}
+			if (!player.isIn()) return;
+			const num = ["red", "black"].includes(color) ? colors.filter(current => current === color).length : 0;
+			// 自己展示的牌本就在手中，不制造虚假的再次获牌事件。
+			const gains = shown.filter(card => card !== own && (get.position(card, true) === "o" || get.owner(card)?.getCards("h").includes(card)));
+			if (gains.length) await player.gain(gains, "gain2");
+			if (!player.isIn() || num <= 0) return;
+			const targets = game.filterPlayer().sortBySeat(player);
+			const tokens = Array.from({ length: num }, (_, i) => ["", i + 1, "xinfan_liangqihe_fire"]);
+			const result = await player.xinfan_liangqihe_allocate(`气合：拖动火焰分配${num}点伤害`, true)
+				.set("list", [["待分配火焰", [tokens, "vcard"]], ...targets.map(target => [get.translation(target), [[], "vcard"], function (list) {
+					const event = get.event(), target = event.xinfan_liangqihe_targets[event.moved.indexOf(list) - 1];
+					return `${get.translation(target)} · ${list.length}点火焰伤害`;
+				}])])
+				.set("xinfan_liangqihe_targets", targets)
+				.set("filterOk", moved => moved[0].length === 0)
+				.set("processAI", list => {
+					const { player, xinfan_liangqihe_targets: targets } = get.event();
+					let best = 0;
+					for (let i = 1; i < targets.length; i++) {
+						if (get.damageEffect(targets[i], player, player, "fire") > get.damageEffect(targets[best], player, player, "fire")) best = i;
+					}
+					return list.map((row, i) => i === best + 1 ? list[0][1][0].slice() : []);
+				}).forResult();
+			const plan = damagePlan(result.moved, targets, num);
+			if (!plan) return;
+			for (const { target, num: damage } of plan) {
+				if (target.isIn()) {
+					player.line(target, "fire");
+					await target.damage(damage, player, "fire", "nocard");
+				}
+			}
+			if (player.isIn()) await player.draw(num);
+		},
+		ai: { order: 9, fireAttack: true, result: { player: 2 } },
+	},
                     //烈曹操
                      xinfan_kuaichou:{
                 audio: "spolzhubei",
@@ -12661,4 +12648,13 @@ xinfa_xiazyanhuang: {
 
     
 };
+
+// 本地渲染资源不进入player.storage，结束时关闭观察器和私人面板。
+lib.onover.push(() => {
+	for (const observer of watchers.values()) observer.disconnect();
+	watchers.clear();
+	closeView();
+	for (const player of stateReaders.keys()) restoreState(player);
+});
+
 export default skills;

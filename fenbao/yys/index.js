@@ -28,6 +28,7 @@ game.import("character", function () {
 		name: "yys",//武将包名
 		connect: true,
 		character: { ...characters },
+		card: { xinfan_liangqihe_fire: { fullimage: true, image: "ext:阴阳师杀/fenbao/yys/tubiao/yeyan1.png" } },
 		characterSort: {
 			yys: characterSort,//记得这里也要改
 		},

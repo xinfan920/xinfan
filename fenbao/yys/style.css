@@ -1,0 +1,113 @@
+.card[data-lzgl-tianshu] { outline: 1px solid #d6aa50; }
+.card[data-lzgl-tianshu] .gaintag {
+	color: #fff4bd !important;
+	font-size: 20px !important;
+	font-weight: bold !important;
+	text-shadow: 0 1px 2px #000, 1px 0 2px #000, -1px 0 2px #000 !important;
+}
+.card.lzgl-tianshu-used { filter: saturate(0.35); }
+.button.card[data-card-name="xinfan_liangqihe_fire"], .lzgl-qihe-flame {
+	width: 61px;
+	height: 112px;
+	background-color: transparent !important;
+	background-image: url("tubiao/yeyan1.png");
+	background-position: center;
+	background-size: contain;
+	background-repeat: no-repeat;
+	box-shadow: none !important;
+	border: none !important;
+	animation: lzgl-qihe-flame 0.24s steps(1) infinite;
+}
+.lzgl-qihe-panel {
+	position: absolute;
+	left: 50%;
+	top: 50%;
+	transform: translate(-50%, -50%);
+	width: 380px;
+	max-width: 65%;
+	padding: 8px 12px;
+	z-index: 90;
+	border: 1px solid #bb9448;
+	border-radius: 8px;
+	background: rgba(20, 13, 9, 0.93);
+	text-align: center;
+}
+.lzgl-qihe-title {
+	display: block;
+	position: relative;
+	padding: 8px 0;
+	background: url("tubiao/game_skill_tittle_bg_yeyan.png") center / 100% 100% no-repeat;
+	color: #fff4d0;
+	font-size: 20px;
+}
+.lzgl-qihe-pool { display: block; position: relative; min-height: 96px; }
+.lzgl-qihe-pool .lzgl-qihe-flame { width: 48px; height: 88px; }
+.lzgl-qihe-flame {
+	position: relative;
+	display: inline-block;
+	margin: 0 4px;
+	touch-action: none;
+	cursor: grab;
+	vertical-align: middle;
+	user-select: none;
+	transition: none !important;
+}
+.lzgl-qihe-flame.selected { outline: 2px solid #ffe39b; border-radius: 8px; }
+.lzgl-qihe-reset { display: block; position: relative; padding: 5px; color: #ffe3a6; cursor: pointer; }
+.player > .lzgl-qihe-assigned {
+	position: absolute;
+	left: 0;
+	bottom: 22px;
+	width: 100%;
+	z-index: 999 !important;
+	display: flex;
+	justify-content: center;
+	pointer-events: none;
+}
+.lzgl-qihe-assigned .lzgl-qihe-flame { flex: 0 0 35px; width: 35px; height: 65px; margin: 0; pointer-events: auto; }
+.player > .lzgl-qihe-count {
+	position: absolute;
+	left: 0;
+	top: -25px;
+	width: 100%;
+	text-align: center;
+	color: #ffdf8a;
+	font-size: 18px;
+	font-weight: bold;
+	text-shadow: 0 1px 3px #000;
+	z-index: 1000 !important;
+	pointer-events: none;
+}
+.player.lzgl-qihe-target { outline: 2px solid #b18a48; }
+.player.lzgl-qihe-hover { outline: 3px solid #ffdf88; }
+.lzgl-qihe-ghost {
+	position: fixed !important;
+	margin: 0 !important;
+	transform: none !important;
+	transition: none !important;
+	zoom: 1 !important;
+	z-index: 2147483647 !important;
+	pointer-events: none !important;
+	opacity: 0.85;
+}
+.dialog:has([data-card-name="xinfan_liangqihe_fire"]) .caption {
+	background: url("tubiao/game_skill_tittle_bg_yeyan.png") center / 100% 100% no-repeat;
+	padding: 12px;
+}
+.button.card[data-card-name="xinfan_liangqihe_fire"] > div { display: none !important; }
+.button.card[data-card-name="xinfan_liangqihe_fire"]::after {
+	content: "1点";
+	position: absolute;
+	bottom: 4px;
+	left: 0;
+	width: 100%;
+	color: #fff4cc;
+	text-align: center;
+	font-size: 18px;
+	text-shadow: 0 1px 3px #400;
+}
+@keyframes lzgl-qihe-flame {
+	0%, 100% { background-image: url("tubiao/yeyan1.png"); }
+	33% { background-image: url("tubiao/yeyan2.png"); }
+	66% { background-image: url("tubiao/yeyan3.png"); }
+}

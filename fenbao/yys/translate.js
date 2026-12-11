@@ -524,11 +524,13 @@ xinfan_xianzhen_info: '锁定技,每名角色回合结束后,你获得一枚"陷
 xinfan_yongjue: '勇决',
 xinfan_yongjue_info: '出牌阶段内/当你成为其他角色使用牌的目标后/当你受到伤害时,你可以弃置一枚"陷"标记，对其他角色造成一点伤害/取消之/防止之。',
 
-xinfan_liewolongzhugeliang: "烈卧龙诸葛亮",
+xinfan_liewolongzhugeliang: "烈卧龙诸葛",
 xinfan_liangtianshu: '天数',
-xinfan_liangtianshu_info: '牌堆顶前7张牌始终对你可见。每回合一次，你可以使用其中一张牌。',
+xinfan_liangtianshu_backup: '天数',
+xinfan_liangtianshu_info: '牌堆顶的7张牌始终仅对你可见。每回合限一次，你可以使用或打出其中一张牌。',
 xinfan_liangqihe: '气合',
-xinfan_liangqihe_info: '出牌阶段限一次，你可以依次，展示你的一张牌，展示牌堆顶一张牌，令一名其他角色展示一张牌。然后你获得展示的牌，每有一张展示牌与你展示的颜色相同，你摸一张牌并分配一点火焰伤害。',
+xinfan_liangqihe_fire: '火焰',
+xinfan_liangqihe_info: '出牌阶段限一次，你可以依次展示你的一张手牌和牌堆顶的一张牌，并令一名其他角色展示一张手牌。然后你获得以此法展示的牌，分配X点火焰伤害，再摸X张牌（X为牌堆顶和其他角色展示的牌中，与你展示牌颜色相同的牌数，不计你展示的牌，至多为2）。',
 
 
 //星繁
