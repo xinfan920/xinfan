@@ -670,8 +670,9 @@ xinfan_bixiong_info: '每回合限一次，当你成为其他角色使用牌的�
 
 xinfan_xingxiahoushi: "星夏侯氏",
 xinfan_degui: '得归',
-xinfan_degui_area: '得归',
-xinfan_degui_info: '当你获得牌后，你可以任意调整“库”与手牌，。“库”最大数量为4张且可以视为手牌使用或打出，出牌阶段内你可以弃置两张牌令库最大数量加1至多不超过8。',
+xinfan_degui_area: '库',
+xinfan_degui_add: '得归',
+xinfan_degui_info: '当你获得牌后，你可以任意调整手牌与‘库’中的牌。‘库’的容量上限初始为4，可视为手牌使用或打出。出牌阶段，你可以弃置两张手牌或装备牌，令‘库’的容量上限加1。',
 xinfan_qiaoshi: '樵拾',
 xinfan_qiaoshi_info: '一名角色的出牌阶段开始时，你观看牌堆顶3张牌，并获得一种类别的所有牌，若当前回合角色不为你，其可以视为对你使用一张无距离限制的[杀]。',
 xinfan_yanyv: '燕语',

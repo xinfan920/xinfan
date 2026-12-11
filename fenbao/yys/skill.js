@@ -9353,106 +9353,92 @@ xinfan_xianzhen: {
 
 			  //星夏侯氏
 			  xinfan_degui: {
-						audio: "qiaoshi",
-        trigger: {
-            player: 'gainAfter',
-        },
+        audio: "qiaoshi",
+        trigger: { player: "gainAfter", global: "loseAsyncAfter" },
         init(player) {
-            player.addMark('xinfan_degui', 4, false);
+            if (typeof player.storage.xinfan_degui !== "number") player.setMark("xinfan_degui", 4, false);
+        },
+        onremove(player) {
+            const cards = player.getCards("s", card => card.hasGaintag("xinfan_degui_area"));
+            if (cards.length) {
+                player.removeGaintag("xinfan_degui_area", cards);
+                player.gain(cards, "fromStorage").set("xinfan_degui", true);
+            }
+            delete player.storage.xinfan_degui;
         },
         mark: true,
-        intro: {
-            content: '库最大值：#',
-        },
-        group: ['xinfan_degui_add'],
+        intro: { content: "库最大值：#" },
+        group: ["xinfan_degui_add"],
         subSkill: {
             add: {
-                enable: 'phaseUse',
+                enable: "phaseUse",
                 filter(event, player) {
-                    return player.countMark('xinfan_degui') < 8 && player.countCards('he') > 1;
+                    return player.countCards("he", card => lib.filter.cardDiscardable(card, player, "xinfan_degui_add")) >= 2;
                 },
-                prompt: '弃置两张牌，令“库”最大数量加1？',
+                prompt: "弃置两张手牌或装备牌，令‘库’的容量上限加1",
                 audio: "qiaoshi",
-                filterCard: true,
-                position: 'he',
+                filterCard(card, player) {
+                    return lib.filter.cardDiscardable(card, player, "xinfan_degui_add");
+                },
+                position: "he",
                 selectCard: 2,
-                check(card) {
-                    return 4 - get.value(card);
-                },
-                content() {
-                    player.addMark('xinfan_degui', 1, false);
-                },
+                check(card) { return 4 - get.value(card); },
+                content() { player.addMark("xinfan_degui", 1, false); },
                 ai: {
                     order: 9,
-                    result: {
-                        player(player) {
-                            if (player.needsToDiscard()) {
-                                return 1;
-                            }
-                            return 0;
-                        },
-                    },
+                    result: { player(player) { return player.needsToDiscard() ? 1 : 0; } },
                 },
             },
         },
         filter(event, player) {
-            return !event.xinfan_degui;
+            return !event.xinfan_degui && event.getg(player).length > 0;
         },
         async cost(event, trigger, player) {
-            const  result  = await player
-                .chooseToMove(`得归：是否调整“库”与手牌？`)
-                .set('list', [
-                    ['手牌', player.getCards('h')],
-                    ['库', player.getCards('s', card => card.hasGaintag('xinfan_degui_area'))],
-                ])
-                .set('filterMove', (from, to, moved) => {
-                    const player = get.player();
-                    if (typeof to == 'number') {
-                        if (to == 1) return moved[1].length < player.countMark('xinfan_degui');
-                        return true;
-                    }
-                    return typeof from != 'number' && typeof to != 'number';
+            const hs = player.getCards("h");
+            const ss = player.getCards("s", card => card.hasGaintag("xinfan_degui_area"));
+            const all = hs.concat(ss);
+            const limit = player.countMark("xinfan_degui");
+            const result = await player.chooseToMove("得归：是否调整‘库’与手牌？")
+                .set("list", [["手牌", hs], ["库", ss]])
+                .set("filterMove", (from, to, moved) => {
+                    return typeof to !== "number" || to !== 1 || moved[1].length < get.player().countMark("xinfan_degui");
                 })
-                .set('processAI', list => {
+                .set("filterOk", moved => moved[1].length <= get.player().countMark("xinfan_degui"))
+                .set("processAI", list => {
                     const player = get.player();
                     const cards = list[0][1].concat(list[1][1]).sort((a, b) => get.value(b, player) - get.value(a, player));
-                    const max = player.countMark('xinfan_degui');
-                    const newSpecial = cards.slice(0, max);
-                    const gains = cards.filter(card => !newSpecial.includes(card));
-                    return [gains, newSpecial];
+                    const max = player.countMark("xinfan_degui");
+                    return [cards.slice(max), cards.slice(0, max)];
                 }).forResult();
-
-            const hs = player.getCards('h');
-            const ss = player.getCards('s', card => card.hasGaintag('xinfan_degui_area'));
-            const newhs = result.moved[0];
-            const newss = result.moved[1];
-            const gains = newhs.filter(card => !hs.includes(card));
-            const expansions = newss.filter(card => !ss.includes(card));
-
-            event.result = {
-                bool: gains.length > 0 || expansions.length > 0,
-                cost_data: [gains, expansions],
-            };
+            event.result = { bool: false };
+            if (!result.bool || !Array.isArray(result.moved) || result.moved.length !== 2 || !result.moved.every(Array.isArray)) return;
+            const [newhs, newss] = result.moved;
+            const moved = newhs.concat(newss);
+            if (newss.length > limit || moved.length !== all.length || new Set(moved).size !== all.length || moved.some(card => !all.includes(card))) return;
+            const gains = newhs.filter(card => ss.includes(card));
+            const stored = newss.filter(card => hs.includes(card));
+            event.result = { bool: gains.length > 0 || stored.length > 0, cost_data: [gains, stored] };
         },
         async content(event, trigger, player) {
-            if (event.cost_data[0].length) {
-                await player.gain(event.cost_data[0], 'fromStorage').set('xinfan_degui', true);
-            }
-            if (event.cost_data[1].length) {
-                await player.loseToSpecial(event.cost_data[1], 'xinfan_degui_area');
-            }
+            const gains = event.cost_data[0].filter(card => player.getCards("s").includes(card) && card.hasGaintag("xinfan_degui_area"));
+            if (gains.length) await player.gain(gains, "fromStorage").set("xinfan_degui", true);
+            const room = Math.max(0, player.countMark("xinfan_degui") - player.countCards("s", card => card.hasGaintag("xinfan_degui_area")));
+            const stored = event.cost_data[1].filter(card => player.getCards("h").includes(card)).slice(0, room);
+            if (stored.length) await player.loseToSpecial(stored, "xinfan_degui_area");
         },
     },
     xinfan_qiaoshi: {
         trigger: {
             global: 'phaseUseBegin',
         },
-                audio: "sbqiaoshi",
+        audio: "sbqiaoshi",
         check(event, player) {
             return player.hp > 1 || player.countCards('she', 'shan') > 0 || get.attitude(_status.currentPhase, player) > 0;
         },
     async content(event, trigger, player) {
+            const currentPhase = trigger.player || _status.currentPhase;
             const cards = get.cards(3, true);
+            if (!cards.length) return;
             const maps = {};
             for (const card of cards) {
                 const type = get.type2(card);
@@ -9473,20 +9459,34 @@ xinfan_xianzhen: {
                     }
                     return true;
                 }).forResult();
+            if (!result.bool || !result.links?.length) return;
             const cards2 = maps[result.links[0]];
+            if (!cards2?.length) return;
             if (cards2.length) {
                 await player.gain(cards2, 'gain2');
             }
-            if (_status.currentPhase != player) {
-                const next = await _status.currentPhase
+            if (currentPhase && currentPhase !== player && currentPhase.isIn() && player.isIn()) {
+                const next = await currentPhase
                     .chooseBool(`###樵拾###是否视为对${get.translation(player)}使用一张无距离限制的【杀】？`)
-                    .set('goon', get.effect(player, { name: 'sha' }, _status.currentPhase, _status.currentPhase) > 0)
+                    .set('goon', get.effect(player, { name: 'sha' }, currentPhase, currentPhase) > 0)
                     .set('ai', () => _status.event.goon)
                     .forResult();
-                if (next.bool) {
-                    await _status.currentPhase.useCard({ name: 'sha' }, player, false);
+                if (next.bool && currentPhase.isIn() && player.isIn()) {
+                    currentPhase.addTempSkill(`${event.name}_debuff`);
+                    await currentPhase.useCard({ name: 'sha' }, player, false);
                 }
             }
+        },
+        subSkill: {
+        debuff: {
+            mod: {
+                cardUsable(card, player, num) {
+                    if (card.name == "sha") {
+                      return num - 1;
+                    }
+                  },
+            },
+        },  
         },
     },
         xinfan_yanyv: {
