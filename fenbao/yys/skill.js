@@ -1,6 +1,135 @@
 import { lib, game, ui, get, ai, _status } from "../../../../noname.js";
 
 /** @type { importCharacterConfig['skill'] } */
+
+const watchers = new Map();
+const mirrors = new Map(), stateReaders = new Map();
+let viewPlayer, viewCards = [];
+const topCards = () => Array.from(ui.cardPile?.childNodes || []).slice(0, 7);
+const isMirror = card => card?.hasGaintag?.("xinfan_liangtianshu");
+
+function clearMirrors(player) {
+	for (const card of mirrors.get(player) || []) card.delete();
+	mirrors.delete(player);
+	if (player === game.me) ui.updatehl?.();
+}
+function protectState(player) {
+	if (stateReaders.has(player) || !player.getState) return;
+	const original = player.getState, own = Object.hasOwn(player, "getState");
+	// 本体重连快照含hs区；只过滤本技能的映射，保留其他扩展提供的状态。
+	const reader = function (...args) {
+		const state = original.apply(this, args);
+		const kept = state.handcards.map((card, i) => ({ card, tag: state.gaintag[i] })).filter(item => !isMirror(item.card));
+		return { ...state, handcards: kept.map(item => item.card), gaintag: kept.map(item => item.tag), specials: state.specials.filter(card => !isMirror(card)) };
+	};
+	player.getState = reader;
+	stateReaders.set(player, { original, reader, own });
+}
+function restoreState(player) {
+	const saved = stateReaders.get(player);
+	if (saved && player.getState === saved.reader) {
+		if (saved.own) player.getState = saved.original;
+		else delete player.getState;
+	}
+	stateReaders.delete(player);
+}
+function placeMirrors(player, cards, used) {
+	protectState(player);
+	const old = mirrors.get(player) || [];
+	const changed = old.length !== cards.length || old.some((card, i) => card !== cards[i]);
+	for (const card of old) if (!cards.includes(card)) {
+		ui.selected.cards.remove?.(card);
+		card.delete();
+	}
+	mirrors.set(player, cards);
+	player.directgains(cards.slice(), false, "xinfan_liangtianshu");
+	cards.forEach((card, i) => {
+		card.dataset.lzglTianshu = String(i + 1);
+		card.classList.toggle("lzgl-tianshu-used", used);
+		card.node.gaintag.textContent = "天数";
+		card.parentNode.appendChild(card);
+	});
+	if (player === game.me) ui.updatehl?.();
+	const event = get.event();
+	if (changed && _status.imchoosing && event.player === player && ["chooseToUse", "chooseToRespond"].includes(event.name) && event.isMine?.()) {
+		event.resume();
+		game.check();
+	}
+}
+
+function closeView(player) {
+	if (player) clearMirrors(player);
+	else for (const owner of mirrors.keys()) clearMirrors(owner);
+	if (player && player !== viewPlayer) return;
+	viewPlayer = undefined;
+	viewCards = [];
+}
+function renderView(player, cards, used, copies) {
+	if (_status.over || !player.isUnderControl(true) || !player.isIn() || !player.hasSkill("xinfan_liangtianshu")) {
+		closeView(player);
+		return;
+	}
+	if (viewPlayer && viewPlayer !== player) closeView(viewPlayer);
+	viewPlayer = player;
+	viewCards = cards;
+	if (copies) {
+		copies.forEach((card, i) => { card.isFake = true; card._cardid = cards[i].cardid; });
+		placeMirrors(player, copies, used);
+	}
+}
+function pushView(player) {
+	if (_status.over || !player.isIn() || !player.hasSkill("xinfan_liangtianshu")) return stopView(player);
+	const cards = topCards(), used = player.hasSkill("xinfan_liangtianshu_used");
+	const old = mirrors.get(player) || [];
+	const copies = cards.map(card => old.find(copy => copy._cardid === card.cardid) || game.createFakeCards(card)[0]);
+	placeMirrors(player, copies, used);
+	// 牌堆信息只单播给技能持有者，不放入storage、公共日志或全局广播。
+	if (player.isOnline()) {
+		player.send((owner, cards, used, copies) => lib.skill.xinfan_liangtianshu.renderView(owner, cards, used, copies), player, cards, used, copies);
+	} else if (player.isUnderControl(true)) renderView(player, cards, used);
+}
+function startView(player) {
+	if (_status.over || !player.isIn() || !player.hasSkill("xinfan_liangtianshu")) return stopView(player);
+	if (game.online) {
+		if (player.isUnderControl(true)) {
+			game.requestSkillData("xinfan_liangtianshu", "getTopCards", 5000).then(([ok, result]) => {
+				if (ok) renderView(player, result.cards, result.used, result.copies);
+			});
+		}
+		return;
+	}
+	if (!watchers.has(player) && ui.cardPile && typeof MutationObserver !== "undefined") {
+		const observer = new MutationObserver(() => pushView(player));
+		observer.observe(ui.cardPile, { childList: true });
+		watchers.set(player, observer);
+	}
+	pushView(player);
+}
+function stopView(player) {
+	watchers.get(player)?.disconnect();
+	watchers.delete(player);
+	closeView(player);
+	restoreState(player);
+	if (!game.online && player.isOnline()) {
+		player.send(owner => lib.skill.xinfan_liangtianshu.closeView(owner), player);
+	}
+}
+function choiceSnapshot(event) {
+	if (!game.online) {
+		startView(event.player);
+		event.set("xinfan_liangtianshu_cards", topCards());
+		event.set("xinfan_liangtianshu_ready", !event.player.hasSkill("xinfan_liangtianshu_used"));
+	}
+}
+function availableCards(player, event = get.event()) {
+	if (!game.online) return topCards();
+	const choice = event?.xinfan_liangtianshu_cards ? event : event?.getParent(evt => Array.isArray(evt.xinfan_liangtianshu_cards), true, true);
+	return choice?.xinfan_liangtianshu_cards || (viewPlayer === player ? viewCards : []);
+}
+function canUse(player, event) {
+	return !player.hasSkill("xinfan_liangtianshu_used") && (!game.online || event.xinfan_liangtianshu_ready !== false);
+}
+
 const skills = {
     //阴阳师
     //海忍
@@ -6259,85 +6388,111 @@ const skills = {
 
 
     //武烈
-                        //烈卧龙诸葛亮
-              xinfan_liangtianshu: {
-              audio: "sbguanxing",
-        intro: {
-            mark(dialog, content, player) {
-                const str = player.hasSkill('xinfan_liangtianshu') ? '牌堆顶七张牌为：' : '你不可见';
-                dialog.addText(str);
-                if (player.hasSkill('xinfan_liangtianshu')) {
-                    const cards = get.cards(7, true);
-                    dialog.addSmall(cards);
-                }
-            },
-        },
-        mark: true,
-        enable: ['chooseToUse'],
-        usable: 1,
-        hiddenCard(player, name) {
-            if (player.getHistory('useSkill', evt => evt.skill == 'xinfan_liangtianshu').length > 0) return false;
-            return lib.inpile.includes(name);
-        },
-        filter(event, player) {
-            for (const card of get.cards(7, true)) {
-                if (event.filterCard(card, player, event)) return true;
-            }
-            return false;
-        },
-        chooseButton: {
-            dialog(event, player) {
-                return ui.create.dialog('天数', get.cards(7, true));
-            },
-            filter(button, player) {
-                return _status.event.getParent().filterCard(button.link, player, _status.event.getParent());
-            },
-            check(button) {
-                if (_status.event.getParent().type != 'phase') return 1;
-                const player = _status.event.player;
-                return player.getUseValue(button.link);
-            },
-            backup(links, player) {
-                return {
-                    filterCard: false,
-                    selectCard: 0,
-                    viewAs: links[0],
-                    precontent() {
-                        player.logSkill('xinfan_liangtianshu');
-                        const links = event.parent._result.links;
-                        event.result.card.cards = links;
-                        event.result.cards = links;
-                    },
-                };
-            },
-            prompt(links, player) {
-                return '请选择' + get.translation(links[0]) + '的目标';
-            },
-            ai: {
-                order: 12,
-                result: {
-                    player(player) {
-                        if (_status.event.dying) return get.attitude(player, _status.event.dying);
-                        return 1;
-                    },
-                },
-                fireAttack: true,
-                respondSha: true,
-                respondShan: true,
-                save: true,
-                skillTagFilter(player) {
-                    if (player.getHistory('useSkill', evt => evt.skill == 'xinfan_liangtianshu').length > 0) return false;
-                    return true;
-                },
-            },
-        },
-    },
+    //烈卧龙诸葛亮
+	xinfan_liangtianshu: {
+        audio: "sbguanxing",
+		enable: ["chooseToUse", "chooseToRespond"],
+		init: startView, onremove: stopView, ondisable: true,
+		startView, renderView, closeView, getCards: availableCards,
+		onChooseToUse: choiceSnapshot, onChooseToRespond: choiceSnapshot,
+		mod: {
+			cardEnabled2(card, player) {
+				if (!isMirror(card)) return;
+				const event = get.event();
+				if (!canUse(player, event) || !["chooseToUse", "chooseToRespond"].includes(event.name) || event.skill
+					|| !availableCards(player).some(real => real.cardid === card._cardid)
+					|| ui.selected.cards.some(selected => selected !== card && isMirror(selected))) return false;
+			},
+			cardDiscardable(card) { if (isMirror(card)) return false; },
+			cardEnabled(card, player) { if (isMirror(card) && player.hasSkill("xinfan_liangtianshu_used")) return false; },
+		},
+		filter(event, player) {
+			return !event.responded && canUse(player, event) && availableCards(player, event).some(card => event.filterCard(card, player, event));
+		},
+		hiddenCard(player, name) {
+			return canUse(player, get.event()) && availableCards(player).some(card => get.name(card, player) === name);
+		},
+		chooseButton: {
+			dialog(event, player) { return ui.create.dialog("天数：使用或打出一张牌堆顶牌", availableCards(player, event), "hidden"); },
+			filter(button, player) {
+				const event = get.event().getParent();
+				return event.filterCard(button.link, player, event);
+			},
+			check(button) { return get.player().getUseValue(button.link) + 1; },
+			backup(links) {
+				return {
+					filterCard: () => false, selectCard: -1,
+					viewAs: links[0], card: links[0],
+					async precontent(event, trigger, player) {
+						const card = lib.skill.xinfan_liangtianshu_backup.card;
+						if (player.hasSkill("xinfan_liangtianshu_used") || !lib.skill.xinfan_liangtianshu.getCards(player).includes(card)) {
+							event.result.bool = false;
+							event.result.cancel = true;
+							return;
+						}
+						player.addTempSkill("xinfan_liangtianshu_used", { global: "phaseBefore" });
+						player.logSkill("xinfan_liangtianshu");
+						event.result.cards = [card];
+						event.result.card = get.autoViewAs(card, [card]);
+						lib.skill.xinfan_liangtianshu.startView(player);
+					},
+				};
+			},
+			prompt(links) { return `天数：使用或打出${get.translation(links[0])}`; },
+		},
+		sync: {
+			getTopCards(player) {
+				startView(player);
+				return { cards: player.isIn() && player.hasSkill("xinfan_liangtianshu") ? topCards() : [], copies: mirrors.get(player) || [], used: player.hasSkill("xinfan_liangtianshu_used") };
+			},
+		},
+		mark: true, marktext: "天",
+		intro: { content: "牌堆顶七张牌仅对本人可见；使用与打出共用每回合一次的次数。" },
+		group: ["xinfan_liangtianshu_view", "xinfan_liangtianshu_map"],
+		subSkill: {
+			backup: {},
+			used: { charlotte: true },
+			map: {
+				trigger: { player: ["useCardBefore", "respondBefore"] },
+				forced: true, popup: false, firstDo: true, priority: 100,
+				filter(event) { return event.cards?.some(isMirror); },
+				async content(event, trigger, player) {
+					const copies = trigger.cards.filter(isMirror), pile = topCards();
+					if (player.hasSkill("xinfan_liangtianshu_used") || copies.length !== 1 || !pile.some(card => card.cardid === copies[0]._cardid)) {
+						trigger.cancel();
+						startView(player);
+						return;
+					}
+					const real = pile.find(card => card.cardid === copies[0]._cardid);
+					trigger.cards = trigger.cards.map(card => card === copies[0] ? real : card);
+					trigger.card.cards = trigger.cards.slice();
+					player.addTempSkill("xinfan_liangtianshu_used", { global: "phaseBefore" });
+					player.logSkill("xinfan_liangtianshu");
+					startView(player);
+				},
+			},
+			view: {
+				trigger: { global: ["gameStart", "phaseBefore"], player: ["enterGame", "dieAfter"] },
+				forced: true, silent: true, forceDie: true,
+				async content(event, trigger, player) { startView(player); },
+			},
+		},
+		ai: {
+			order: 8, respondSha: true, respondShan: true, save: true,
+			skillTagFilter(player, tag) {
+				if (!canUse(player, get.event())) return false;
+				const names = tag === "respondSha" ? ["sha"] : tag === "respondShan" ? ["shan"] : ["tao", "jiu"];
+				return availableCards(player).some(card => names.includes(get.name(card, player)));
+			},
+			result: { player: 1 },
+		},
+	},
     xinfan_liangqihe: {
     audio: "sbhuoji",
         enable: 'phaseUse',
         usable: 1,
         filterTarget(card, player, target) {
-            return target != player && target.countCards('she') > 0;
+            return target != player && target.countCards('he') > 0;
         },
         filterCard: true,
         lose: false,
@@ -6424,7 +6579,7 @@ const skills = {
                 },
             },
         },
-    },          
+    },  
                     //烈曹操
                      xinfan_kuaichou:{
                 audio: "spolzhubei",
@@ -12506,5 +12661,4 @@ xinfa_xiazyanhuang: {
 
     
 };
-
 export default skills;
