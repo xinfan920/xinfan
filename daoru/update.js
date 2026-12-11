@@ -3,6 +3,7 @@ import { createProgress } from "../../../noname/library/update.js";
 
 // ============ 提取出的核心更新逻辑 ============
 async function performUpdate(isManual) {
+
 	// 网络状态检查（手动才弹窗）
 	if (_status.connectMode && isManual) {
 		alert("联机状态下无法更新");
@@ -12,6 +13,7 @@ async function performUpdate(isManual) {
 		alert("断网状态下无法检查更新，请检查网络连接");
 		throw new Error("网络连接失败");
 	}
+
 	// 自动更新时，若本次会话已检查过则跳过（此时外部应已 return）
 	if (!isManual && sessionStorage.yzs_check) return;
 
@@ -26,12 +28,12 @@ async function performUpdate(isManual) {
 			if (r.ok) {
 				m = JSON.parse(await r.text());
 				p = u;
-				console.log(`使用${u || '默认'}镜像获取清单成功`);
+				;
 				success = true;
 				break;
 			}
 		} catch (e) {
-			console.warn(`镜像 ${u} 请求异常:`, e);
+			;
 		}
 	}
 	if (!success) {
@@ -79,6 +81,7 @@ async function performUpdate(isManual) {
 	let prog = createProgress("更新 阴阳师杀 扩展", updateFiles.length);
 
 	try {
+
 		// 带重试的下载函数
 		async function downloadFileWithRetry(url, maxRetries = 3) {
 			for (let attempt = 0; attempt <= maxRetries; attempt++) {
@@ -90,7 +93,7 @@ async function performUpdate(isManual) {
 							throw new Error(`请求过于频繁 (429)，已重试 ${maxRetries + 1} 次仍然失败`);
 						}
 						const wait = Math.pow(2, attempt) * 1000;
-						console.warn(`请求过于频繁，等待 ${wait / 1000} 秒...`);
+						;
 						await new Promise(resolve => setTimeout(resolve, wait));
 						continue;
 					}
@@ -110,7 +113,8 @@ async function performUpdate(isManual) {
 				current += (current ? '/' : '') + part;
 				try {
 					await game.promises.createDir(current);
-				} catch (e) { /* 忽略已存在的错误 */ }
+				/* 忽略已存在的错误 */
+				} catch (e) {                }
 			}
 		}
 
@@ -154,7 +158,7 @@ async function performUpdate(isManual) {
 				try {
 					await game.promises.removeFile(`extension/阴阳师杀/${fList[i]}`);
 				} catch (e) {
-					console.warn(`清理文件失败: ${fList[i]}`, e);
+					;
 				}
 			}
 			cleanProg.remove();
@@ -165,32 +169,37 @@ async function performUpdate(isManual) {
 		alert('更新完成！（将自动重启）');
 		game.reload();
 	} catch (e) {
+
 		// 出现异常时确保进度条关闭
 		if (prog) prog.remove();
-		throw e;  // 重新抛出，让外部调用者处理
+		// 重新抛出，让外部调用者处理
+		throw e;                  
 	}
 }
-
 
 // ============ 导出主函数 ============
 export default async (b) => {
 	let autoUpdateQueue = Promise.resolve();
 
 	if (b) {
+
 		// ===== 手动更新：强制获取锁，执行核心逻辑 =====
 		game.importedPack = true;
 		try {
 			await performUpdate(true);
 		} catch (e) {
-			// performUpdate 内部对于手动更新的错误已 alert，这里可不再弹窗
-			console.warn(e);
+
+			;
+		// performUpdate 内部对于手动更新的错误已 alert，这里可不再弹窗
 		} finally {
 			game.importedPack = false;
 		}
 	} else {
+
 		// ===== 自动更新：排队、等待锁，执行核心逻辑 =====
 		async function doAutoUpdate() {
-			if (sessionStorage.yzs_check) return;      // 本次会话已检查过
+			// 本次会话已检查过
+			if (sessionStorage.yzs_check) return;                 
 
 			// 等待其他更新释放锁
 			if (game.importedPack) {
@@ -213,6 +222,7 @@ export default async (b) => {
 
 		autoUpdateQueue = autoUpdateQueue.then(() => doAutoUpdate()).catch(() => { });
 		await autoUpdateQueue;
-		// 注意：自动更新完成或出错后不需要再 return，函数自然结束
+
+	// 注意：自动更新完成或出错后不需要再 return，函数自然结束
 	}
 };

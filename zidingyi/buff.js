@@ -2,6 +2,7 @@
 
 /** @type {Record<string, Skill>} */
 const Yuhuns = {
+
 	//御魂
 	_Yuhun: {
 		priority: 80,
@@ -62,6 +63,7 @@ const Yuhuns = {
             game.log(player, "获得了", "【" + get.translation(result.links[0]) + "】");
 		}
 	},
+
 	//破势
 	xinfan_yuposhi:{
 		priority: -4,
@@ -78,6 +80,7 @@ const Yuhuns = {
 			player.tempBanSkill(event.name, "roundStart", false);
 		},
 	},
+
 	//心眼
 	xinfan_yuxinyan:{
 		priority: -4,
@@ -94,6 +97,7 @@ const Yuhuns = {
 			player.tempBanSkill(event.name, "roundStart", false);
 		},
 	},
+
 	//鸣屋
 	xinfan_yumingwu:{
 		priority: -4,
@@ -110,6 +114,7 @@ const Yuhuns = {
 			player.tempBanSkill(event.name, "roundStart", false);
 		},
 	},	
+
 	//狂骨
 	xinfan_yukuanggu:{
 		priority: -4,
@@ -126,6 +131,7 @@ const Yuhuns = {
 			player.tempBanSkill(event.name, "roundStart", false);
 		},
 	},
+
 	//荒骷髅
 	xinfan_yuhuangkulou:{
 		usable:1,
@@ -142,7 +148,8 @@ const Yuhuns = {
 			trigger.num++;
 		},
 	},
-	//狰
+
+		//狰
 		xinfan_yuzheng: {
 		logTarget: `source`,
 		priority: -4,
@@ -178,6 +185,7 @@ const Yuhuns = {
 				.set("addCount", false)
 		},
 	},	
+
 	//招财
 	xinfan_yuzhaocai: {
 		priority: -4,
@@ -208,6 +216,7 @@ const Yuhuns = {
             }
 		},
 	},
+
 	//骰子鬼
 	xinfan_yutouzigui: {
 		priority: -4,
@@ -223,6 +232,7 @@ const Yuhuns = {
 			await player.chooseUseTarget({ name: 'sha' }, false, 'nodistance');
 		},
 	},	
+
 	//网切
 	xinfan_yuwangqie: {
 		usable:1,
@@ -238,6 +248,7 @@ const Yuhuns = {
             player.discardPlayerCard(trigger.target, true, "e");
 		},
 	},		
+
 	//阴摩罗
 	xinfan_yuyinmoluo:{
 		usable:1,
@@ -251,6 +262,7 @@ const Yuhuns = {
 			await player.draw(trigger.num);
 		},
 	},
+
 	//蝠翼
 	xinfan_yufuyi: {
 		forced: true,
@@ -268,6 +280,7 @@ const Yuhuns = {
 			player.tempBanSkill(event.name, "roundStart", false);
 		}
 	},
+
 	//珍珠
 	xinfan_yuzhenzhu: {
 		forced: true,
@@ -285,6 +298,7 @@ const Yuhuns = {
 			player.tempBanSkill(event.name, "roundStart", false);
 		}
 	},
+
 	//树妖
 	xinfan_yushuyao: {
 		forced: true,
@@ -302,6 +316,7 @@ const Yuhuns = {
 			player.tempBanSkill(event.name, "roundStart", false);
 		}
 	},
+
 	//涂佛
 	xinfan_yutufo:{
 		priority: -4,
@@ -317,6 +332,7 @@ const Yuhuns = {
 			await player.draw(2);
 		},
 	},
+
 	//涅槃火
 	xinfan_yuniepanhuo:{
 		priority: -4,
@@ -333,7 +349,8 @@ const Yuhuns = {
 			player.tempBanSkill(event.name, "roundStart", false);
 		},
 	},	
-	//地藏像
+
+		//地藏像
 		xinfan_yudizangxiang: {
 		direct:true,
 		priority: -4,
@@ -349,6 +366,7 @@ const Yuhuns = {
 			player.tempBanSkill(event.name, "roundStart", false);
 		},
 	},
+
 	//青女坊
 	xinfan_yuqingnvfang:{
 		priority: -4,
@@ -402,6 +420,7 @@ const Yuhuns = {
 		},	
 		},
 		},
+
 	//木魅
 	xinfan_yumumei:{
 		usable: 1,

@@ -5,13 +5,15 @@ const characterSort = {
 	yys_xingfan:["xinfan_xingsunjian","xinfan_xingcaocao","xinfan_xinghuangyueying","xinfan_xingsimayi","xinfan_xingcaoren","xinfan_xingjiangwei","xinfan_xingzhaoyun","xinfan_xingzhangchunhua","xinfan_xingtongyuan","xinfan_xingsunluban","xinfan_xingfeiyi","xinfan_xingzhonghui","xinfan_xingsimazhao","xinfan_xingzhoucang","xinfan_xingwolongfengchu","xinfan_xingxushi","xinfan_xingxiahoushi","xinfan_xingwangyi","xinfan_xingcaiwenji","xinfan_xingweiyan","xinfan_xingyuji","xinfan_xingzhugeguo","xinfan_xingzhouxuan"],
 	yys_wulie:["xinfan_liehuanggai","xinfan_liezhangliao","xinfan_liezhangjiao","xinfan_liewangyi","xinfan_lieguanyu","xinfan_liejiangwei","xinfan_liecaocao","xinfan_liexvshu","xinfan_liezhaoyun","xinfan_lieyuanshao","xinfan_liezhugeliang","xinfan_liepangtong","xinfan_liegaoshun","xinfan_liewolongzhugeliang"],
 	yys_yjsj:["xinfan_xiayuzhibozuozhu"],
-	
+
 };
 
 const sortTranslate = {
+
 	//武将包名
 	// `${packName}_character_config`
 	yys_character_config:"阴阳师",
+
 	//分包翻译
 	//yys_jialedi:"yys-迦勒底",
 	yys_yys:"阴阳师",

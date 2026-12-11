@@ -69,6 +69,7 @@ const cardSkills = {
 			},
 		},
 	},
+
 	//新约·白之章
 	cy_szbbyd_emxybaizhizhang: {
 		equipSkill: true,
@@ -78,6 +79,7 @@ const cardSkills = {
 			}
 		}
 	},
+
 	//新约·黑之章
 	cy_szbbyd_emxyheizhizhang: {
 		equipSkill: true,

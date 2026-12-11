@@ -1,7 +1,8 @@
 import { lib, game, ui, get, ai, _status } from "../../../../noname.js";
+
 //武将文本信息，技能翻译文本信息，标签翻译文本信息
 const translates = {
-          
+
 //阴阳师    
 xinfan_shenqihuang: "神启荒",
 xinfan_qishenqi: '神启',
@@ -162,13 +163,12 @@ xinfan_xuexuezhan: '雪绽',
 xinfan_xuexuezhan_info: '锁定技，当你使用的[杀]结算完成后,目标角色获得两枚“雪”标记。当一名角色持有的“雪”标记数量不小于其体力值后，其移除其持有的“雪”标记，并流失一点体力。',
 xinfan_xuelongli: '龙璃',
 xinfan_xuelongli_info: '游戏开始时或你的回合开始时，若你没有护甲，你获得两点护甲,否则你摸两张牌。',    
- 
+
 xinfan_xuzuozhinan: "须佐之男",    
 xinfan_xushenyou: '神佑',
 xinfan_xushenyou_info: '每轮游戏开始时，你庇护任意名其他角色，你与被庇护的角色的准备阶段开始时，其可以令你对一名其他角色造成一点伤害并令你获得一点护甲，然后庇护角色，本回合内造成伤害时，防止之。',
 xinfan_xushenfa: '神罚',
 xinfan_xushenfa_info: '锁定技，你的[杀]或造成的伤害均视为雷属性。当你造成伤害不小于目标体力值时，若其武将牌不为“天羽羽斩”,你改为令其使用“天羽羽斩”代替武将牌。',
-
 
 xinfan_tianyuyuzhan: "天羽羽斩", 
 xinfan_xuxingjian: '刑监',
@@ -185,7 +185,6 @@ xinfan_pingbudu_lie: '烈日',
 xinfan_pingbudu_lie_info: '每回合首次造成的伤害加1。',
 xinfan_pingbudu_nuan: '暖阳',
 xinfan_pingbudu_nuan_info: '每回合首次受到伤害后，你与任意名角色回复1点体力。',
-
 
 xinfan_ji: "季",    
 xinfan_jisiji: '四季',
@@ -216,7 +215,7 @@ xinfan_miankongxiang: '空相',
 xinfan_miankongxiang_info: '转换技，当你不因此技能，使用牌指定目标或成为牌的目标时，改为，阳：来源视为对自己使用此牌。阴：目标视为对自己使用此牌。',
 xinfan_mianweiwo: '唯我',
 xinfan_mianweiwo_info: '锁定技，当你对自己使用牌后，摸一张牌。当你受到伤害时，若来源不为你，则取消之。',
-   
+
 xinfan_xiaolanghuangchuanzhizhu: "晓浪荒川之主",
 xinfan_chuanxiaolang: '晓浪',
 xinfan_chuanxiaolang_info: `出牌阶段限一次，你可以${get.poptip("xinfan_chuanxiaolang_start")}一名其他角色并对其造成1点伤害。`,
@@ -418,7 +417,6 @@ xinfan_yuzaoqian: "玉藻前",
 xinfan_yuduotian: '堕天',
 xinfan_yuduotian_info: '出牌阶段限一次，你选择一项：1.令至多3名角色依次摸x张牌后，依次受到1点火焰伤害。2.弃置x张牌（不足则全弃），对一名角色造成2点火焰伤害。当你以此法击杀角色后，你执行另外一项(x为2-你本回合内造成伤害值)',
 
-
 //武烈
 xinfan_liezhangjiao: "烈张角",
 xinfan_jiaoyi: '教义',
@@ -428,7 +426,6 @@ xinfan_xingdao_info: '每回合各限一次，你可以将一张♥/♦/♠/♣�
 xinfan_zhangshi: '掌势',
 xinfan_zhangshi_info: '当一张延时类锦囊牌进入一名角色区域内时，你可以将之视为一张无次数限制的雷[杀]对其使用，若造成伤害则该锦囊牌视为生效。',
 
- 
 xinfan_lieliuhong: "烈刘宏",
 xinfan_guoku: '国库',
 xinfan_guoku_info: '锁定技，游戏开始时，你将牌堆顶8张牌置于武将牌上称“国库”牌。其他角色获得非"国库"牌后，须将一张牌置于“国库”中（每回合每名角色至多5张）。',
@@ -437,7 +434,6 @@ xinfan_fuying_info: '锁定技，准备阶段开始时，你分配“国库”�
 xinfan_gongzhu: '共主',
 xinfan_gongzhu_info: '主公技，其他角色准备阶段，你可令其摸2张牌。',
 
- 
 xinfan_liehuanggai: "烈黄盖",
 xinfan_zhaxiang: '诈降',
 xinfan_zhaxiang_info: '每名角色出牌阶段开始时，你可以交给其他角色一张牌。若其未横置，则其横置。',
@@ -452,13 +448,12 @@ xinfan_jieze_info: '锁定技，每轮游戏开始时或你的准备阶段开始
 xinfan_zhisheng: '智胜',
 xinfan_zhisheng_info: '其他角色使用或打出牌时，你可以弃一张同类别的牌，令其使用或打出的牌无效并弃置。若二者名称相同，其本回合使用同名牌无效并弃置。',
 
-	 
 xinfan_liezhaoyun: "烈赵云",
 xinfan_jvqi: "聚气",
 xinfan_jvqi_info: "锁定技，每个自身的回合结束后或当你成为其他角色使用牌的目标后，你获得一枚“气”标记。当你获得或失去“气”标记时，你摸一张牌。",
 xinfan_nuzhan: "怒斩",
 xinfan_nuzhan_info: "当你使用牌指定仅一名其他角色为目标后，你可以弃置任意“气”标记获得额外效果。弃置标记数量不小于1时，此牌不计入次数限制。不小于2时，此牌伤害加一。不小于3时，此牌不可被响应。不小于4时，目标非锁定技失效。不小于5时，目标失去当前所有体力值。",
-  
+
 xinfan_lieyuanshao: "烈袁绍",
 xinfan_lirui: "利锐",
 xinfan_lirui_info: "出牌阶段内，你可以将至少两张手牌视为一张无距离次数限制的[杀]对至多X名其他角色使用(X为你以此法使用手牌的数量)。",
@@ -479,7 +474,6 @@ xinfan_jisi_info: '锁定技，一张造成过伤害的牌结算完成时，若�
 xinfan_fuji: '复击',
 xinfan_fuji_info: '你可以将一张与“汲思”记录牌名同类别的牌，视为同名牌使用。',
 
-
 xinfan_liezhangliao: "烈张辽",
 xinfan_tuxi: '突袭',
 xinfan_tuxi_1: '突袭弃置牌',
@@ -489,7 +483,7 @@ xinfan_wucuo: '无措',
 xinfan_wucuo_info: '锁定技，你使用的牌结算完成前，其他角色不能使用或打出本回合内获得的牌。',
 xinfan_kuibing: '溃兵',
 xinfan_kuibing_info: '当你不因此技能对其他角色造成伤害后，你必须选择一项：1.弃置目标本回合内获得的牌。2.获得目标装备区所有牌。3.额外造成一点雷属性伤害。',
-					
+
 xinfan_liewangyi: "烈王异",
 xinfan_liezhenlie: "贞烈",
 xinfan_liezhenlie_info: "游戏开始时你可以将一名其他角色标记为“贞烈”角色。“贞烈”角色使用基本牌或伤害类锦囊牌指定其他角色为唯一目标时/成为基本牌或伤害类锦囊牌的唯一目标时，你视为对同一目标使用一张同名牌/使用者视为对你使用一张同名牌",
@@ -501,7 +495,7 @@ xinfan_zhonglun: "众论",
 xinfan_zhonglun_info: "出牌阶段限一次，你可以选择一名其他角色，其以外的其他角色依次选择其下次受到的伤害，加一/减一。然后你对其造成一点伤害",
 xinfan_aoyi: "傲意",
 xinfan_aoyi_info: "当你造成的伤害/使用的牌，被抵消时，你可以流失一点体力，令此伤害生效并增加x点/令此牌生效并额外结算x次（x为本技能发动次数+1）。",
-				    
+
 xinfan_liejiangwei: "烈姜维",
 xinfan_weijian: "维艰",
 xinfan_weijian_info: "当一名角色的牌进入弃牌堆后，你可以流失x点体力，令其将其中一张牌收回手牌并标记为“维艰”牌，“维艰”牌不计入手牌上限且无使用次数限制（x为本回合内此技能使用次数）。",
@@ -511,13 +505,13 @@ xinfan_xinhuo: "心火",
 xinfan_xinhuo_info: "限定技，出牌阶段内，你可以分配1点火焰伤害。",
 xinfan_yujin: "余烬",
 xinfan_yujin_info: `锁定技，一名角色的回合结束时，你失去一点体力上限，获得一点护甲并摸两张牌。然后你令${get.poptip("xinfan_xinhuo")}的火焰伤害加1.当你以此法失去最后一点体力上限时，你发动一次${get.poptip("xinfan_xinhuo")}。`,
- 
+
 xinfan_liepangtong: "烈庞统",
 xinfan_lianhuan: '连环',
 xinfan_lianhuan_info: '出牌阶段内/当你成为其他角色使用牌的目标时，你可以流失所有体力令至多等量名其他角色横置，然后你可以弃置一名其他角色一张牌。',
 xinfan_niepan: '涅槃',
 xinfan_niepan_info: '锁定技，当你阵亡时，你令一名其他角色于你阵亡后受到一点火焰伤害。本轮结束时，你复活并将手牌数量和体力值和体力上限调整至当前存活角色数量。',
- 
+
 xinfan_liegaoshun: "烈高顺",
 xinfan_xianzhen: '陷阵',
 xinfan_xianzhen_info: '锁定技,每名角色回合结束后,你获得一枚"陷"标记。你每持有一枚"陷"标记你与其他角色计算距离互相减1。',
@@ -527,20 +521,18 @@ xinfan_yongjue_info: '出牌阶段内/当你成为其他角色使用牌的目标
 xinfan_liewolongzhugeliang: "烈卧龙诸葛",
 xinfan_liangtianshu: '天数',
 xinfan_liangtianshu_backup: '天数',
-xinfan_liangtianshu_info: '牌堆顶的7张牌始终仅对你可见。每回合限一次，你可以使用或打出其中一张牌。',
+xinfan_liangtianshu_info: '牌堆顶前2X张牌始终仅对你可见并映射至手牌，你可以将这些牌视为手牌使用或打出且无距离限制（X为游戏轮数）。',
 xinfan_liangqihe: '气合',
 xinfan_liangqihe_fire: '火焰',
 xinfan_liangqihe_info: '出牌阶段限一次，你可以依次展示你的一张手牌和牌堆顶的一张牌，并令一名其他角色展示一张手牌。然后你获得以此法展示的牌，分配X点火焰伤害，再摸X张牌（X为牌堆顶和其他角色展示的牌中，与你展示牌颜色相同的牌数，不计你展示的牌，至多为2）。',
 
-
 //星繁
-
 xinfan_xingsunluban: "星孙鲁班",
 xinfan_fugu: '跗骨',
 xinfan_fugu_info: '锁定技,每轮游戏开始时，你选择一名其他角色。其摸牌/于弃牌阶段弃置牌时，你摸/弃置等量牌。',
 xinfan_gongfu: '共赴',
 xinfan_gongfu_info: '一张基本牌或普通锦囊指定唯一目标时，若你为使用者或目标角色，你可以为此牌额外指定一个目标,且不能为使用者。',
-   
+
 xinfan_xingzhonghui: "星钟会",
 xinfan_quanji: '权计',
 xinfan_quanji_info: '当你受到伤害/造成伤害时，你可以摸一张牌/防止此伤害并摸一张牌。当你摸牌后，你可以将一张牌置于一名角色武将牌上称“权”，其手牌上限加x（x为其武将牌上"权"数量）。',
@@ -579,8 +571,8 @@ xinfan_chenyuan_info: "锁定技，你的初始手牌标记为 “尘缘”牌�
 xinfan_chaotuo: "超脱",
 xinfan_chaotuo_info: `觉醒技，当你失去最后的 “尘缘”牌后，你弃置区域内所有牌并将体力回复至上限，废除你的装备区和判定区，失去出牌阶段以外所有阶段，获得技能${get.poptip("xinfan_piaoyi")}`,
 xinfan_piaoyi: "飘逸",
-xinfan_piaoyi_info: "锁定技，你须将获得的牌以任意顺序置于牌堆顶或牌堆底。当你需要使用牌时，你可以观看牌堆顶2x张牌，无距离限制且无来源的使用其中一张牌(x为游戏轮数)。",
-   
+xinfan_piaoyi_info: "锁定技，当你将获得牌时，改为将这些牌以任意顺序分别置于牌堆顶或牌堆底。牌堆顶前2X张牌始终对你可见，你可以无距离限制地使用这些牌（X为游戏轮数）。",
+
 xinfan_xingjiangwei: "星姜维",
 xinfan_tiaoxin: "挑衅",
 xinfan_tiaoxin_info: "其他角色的出牌阶段开始时， 你可以令其选择一项:1.对你使用一张无距离限制的[杀]，且本回合内使用牌不能指定你与其以外的角色为目标。2.令你弃置其一张牌，且本回合内使用牌不能指定你为目标。",
@@ -608,13 +600,13 @@ xinfan_zhiyuan: "志远",
 xinfan_zhiyuan_info: "锁定技，当你的手牌数量大于手牌上限时，你将超出数量的手牌置于武将牌上称“志”。你的武将牌上每有1张“志”，你的手牌上限加1。每名角色的回合结束阶段你将1张“志”收回手牌。",
 xinfan_haina: "海纳",
 xinfan_haina_info: "锁定技，当你受到伤害后，你获得对你造成伤害的牌并收回1张“志”。当你不是从牌堆中获得牌时，你展示获得牌中的一张，随机展示并获得牌堆中一张同类别的牌。",
- 
+
 xinfan_xinghuangyueying: "星黄月英",
 xinfan_lingdong: "灵动",
 xinfan_lingdong_info: "当你需要使用一张基本牌或普通锦囊牌时，你可以声明此牌的【牌名】【花色】【点数】并视为使用之。若如此做，你须弃置一张同名称的牌，否则此技能本回合失效。",
 xinfan_lingqiao: "灵巧",
 xinfan_lingqiao_info: "当你使用牌后，你可以记录此牌的【花色】【点数】【牌名】【类别】中未记录的一项。若你记录至少两项，则你可以随机展示牌堆里一张满足条件的牌并交给一名角色并清除记录。若没有满足条件的牌，则改为清除一项记录。",
- 
+
 xinfan_xingcaoren: "星曹仁",
 xinfan_dingjun: "定军",
 xinfan_dingjun_info: "每回合限一次；当你的体力值或手牌数量发生变动后，你可以将手牌数量调整至当前体力值。当你以此法摸牌/弃牌时，你可以令一名其他角色摸/弃置等量牌。",
@@ -637,7 +629,7 @@ xinfan_yexi: '夜袭',
 xinfan_yexi_info: '群势力技，你与当前回合的其他角色计算距离视为一。每回合限一次，其他角色的出牌阶段开始/结束时，你可以视为对其使用一张[杀]。',
 xinfan_zhukou: '逐寇',
 xinfan_zhukou_info: '蜀势力技，出牌阶段内，你可以失去一点体力并弃置其他角色一张牌。若你与该角色计算距离大于一/等于一，你本回合内与其他角色计算距离减一/获得弃置的牌。',
-   
+
 xinfan_xingyuji: "星于吉",
 xinfan_guanshi: '观世',
 xinfan_guanshi_info: `锁定技，游戏开始时，你令所有其他角色获得技能${get.poptip("xinfan_miaofa")}，然后你直到本轮结束前离开游戏。`,
@@ -649,19 +641,19 @@ xinfan_huanmeng: '幻梦',
 xinfan_huanmeng_info: '每回合限3次，你可以视为使用一张非装备牌且不能指定其他角色为目标。其他角色使用的虚拟转化牌对你无效。',
 xinfan_fushi: '浮世',
 xinfan_fushi_info: '锁定技,每回合3次,其他角色使用非装备牌后,你摸一张牌。当你成为其他角色使用牌的目标时，你可以弃置一张同名牌，令之无效。',
-  
+
 xinfan_xingsimazhao: "星司马昭",
 xinfan_daigong: '怠攻',
 xinfan_daigong_info: '锁定技，游戏开始时，你获得2枚“怠”，当你受到伤害时，移去1枚”怠”标记防止之。每回合你首次造成的伤害增加1-“怠”数量点。',
 xinfan_qiantun: '谦吞',
 xinfan_qiantun_info: '每回合一次，当你使用的牌结算完成后，你可以重铸2张牌，每回合内你以此法首次弃置基本牌/锦囊牌/装备牌后，你可以视为使用一张无次数限制的[杀]/摸1张牌/弃置其他角色1张牌。',
-  
+
 xinfan_xingzhoucang: "星周仓",
 xinfan_zhongyong: '忠勇',
 xinfan_zhongyong_info: '锁定技，当你失去最后的护甲时，你减少一点体力上限，令一名角色摸两张牌，然后你获得两点护甲。',
 xinfan_xiezhan: '协战',
 xinfan_xiezhan_info: '当一张[杀]指定目标后，你可以弃置一张牌令使用者选择一项：1.此牌不计入次数限制。2.此牌不可被响应。背水.你失去一点护甲。',
- 
+
 xinfan_xingwolongfengchu: "星卧龙凤雏",
 xinfan_longpo: '龙魄',
 xinfan_longpo_info: '卧龙技，游戏开始时/出牌阶段内，你获得/令一名角色获得一枚“魄”标记和1点护甲。持有“魄”标记的角色成为其他角色使用牌的目标时，可以弃置此标记令之无效，并回复1点体力，重复获得此标记时，改为回复1点体力。',
@@ -688,14 +680,14 @@ xinfan_yanyv_info: '锁定技，当你成为其他角色使用伤害牌的目标
 xinfan_xingsunjian: "星孙坚",
 xinfan_yinghun: '英魂',
 xinfan_yinghun_info: '锁定技,每名角色的回合结束阶段，你令一名角色摸x张牌并弃置y张牌(x为你本回合内使用的手牌数量，y为本回合内你成为其他角色使用牌目标的次数)。',
- 
+
 xinfan_xingwangyi: "星王异",
 xinfan_zhenlie: '贞烈',
 xinfan_zhenlie_info: '当你成为其他角色使用牌的目标时/受到其他角色造成的伤害时，你可以流失一点体力防止之，然后你弃置来源一张牌。',
 xinfan_zhenlie_add_info: '你可以流失一点体力防止此伤害，然后你弃置伤害来源一张牌。',
 xinfan_miji: '秘技',
 xinfan_miji_info: '每名角色的回合结束阶段，若你本回合内使用过牌或减少过体力值。你摸已损失体力值的牌，然后你可以交给一名其他角色至多等量张牌，然后你声明一张基本牌或普通锦囊牌的牌名，其可以将此牌视为你声明的牌名使用。且以此法使用的牌名对你无效。',
-                
+
 xinfan_xingcaiwenji: "星蔡文姬",
 xinfan_boyue: "博阅",
 xinfan_boyue_info: "锁定技，当你使用或打出的牌结算完成后,若你未记录此牌名,你记录之。当你于自己的回合内首次记录牌名时，你摸一张牌。",
@@ -716,7 +708,6 @@ xinfan_xingmouke: '谋克',
 xinfan_xingmouke_info: '每轮内每名角色限一次，你可以令一名角色使用的牌无效，若为基本牌或普通锦囊牌，则你可以视为使用一张同名牌。',
 
 //异戒神将
-
 xinfan_xiayuzhibozuozhu: "佐助",
 xinfa_xiazyanhuang: "炎凰",
 xinfa_xiazyanhuang_info: `每回合一次，需要时，你可以视为使用一张火【杀】。若你本回合内使用的上一张牌为基本牌/锦囊牌，则改为雷【杀】/【决斗】。`,
@@ -726,7 +717,6 @@ xinfa_xiazjingzhe: "惊蛰",
 xinfa_xiazjingzhe_info:`每回合一次，需要时，你可以视为使用一张【无懈可击】。若你本回合内使用的上一张牌为基本牌/锦囊牌，则改为【酒】/【过河拆桥】。`,
 xinfan_xiazbianzhen: "变阵",
 xinfan_xiazbianzhen_info:`当你发动“炎凰”或“御劫”或“惊蛰”后，你可以无次数限制的使用一张牌，以此法使用牌时，本回合内你的技能失效。`,
-
 
 };
 

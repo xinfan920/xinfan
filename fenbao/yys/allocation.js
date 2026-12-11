@@ -1,6 +1,5 @@
 import { lib, game, ui, get, _status } from "../../../../noname.js";
 
-// 单独的选择事件由本体sendAsync在客机重建，不替换公共拖拽或选牌逻辑。
 export function createAllocation(prompt, forced) {
 	const next = this.chooseToMove(prompt, forced);
 	next.name = "xinfan_liangqihe_allocate";
@@ -43,14 +42,14 @@ export function openAllocation(event) {
 			return node;
 		});
 		let selected, drag, ghost, hover, finished = false;
-		// 美化可改写HTMLElement的坐标；原生Element坐标与PointerEvent始终同属视口。
+
 		const rect = node => Element.prototype.getBoundingClientRect.call(node);
 		const inside = (node, x, y) => {
 			const r = rect(node);
 			return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
 		};
 		const destination = (x, y) => {
-			// 采用视口坐标直接命中武将牌，避免documentZoom与CSS缩放重复换算。
+
 			const i = targets.findIndex(target => inside(target, x, y));
 			return i >= 0 ? i + 1 : inside(panel, x, y) ? 0 : -1;
 		};
@@ -88,7 +87,7 @@ export function openAllocation(event) {
 				ghost = drag.node.cloneNode(true);
 				ghost.className = "lzgl-qihe-flame lzgl-qihe-ghost";
 				ghost.style.width = `${drag.width}px`; ghost.style.height = `${drag.height}px`;
-				// 放在body缩放之外；保留按下点相对火焰的偏移，拖动时不跳位。
+
 				document.documentElement.appendChild(ghost);
 			}
 			ghost.style.left = `${e.clientX - drag.dx}px`; ghost.style.top = `${e.clientY - drag.dy}px`;

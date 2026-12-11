@@ -1,6 +1,7 @@
 import { lib, game, ui, get, ai, _status } from "../../../../noname.js";
 
 const cards = {
+
 	//撒旦衍生牌
 	//阿斯塔罗特的宣判
 	cy_szbbyd_sdshenpan: {
@@ -55,7 +56,8 @@ const cards = {
             }			
         }
     },
-	//深渊之主的仆从
+
+    //深渊之主的仆从
     cy_szbbyd_sdpucong: {
         enable: true,
         fullimage: true,
@@ -119,7 +121,8 @@ const cards = {
     		},
     	}
     },
-	//沉默的魔将
+
+    //沉默的魔将
     cy_szbbyd_sdmojiang: {
         enable: true,
         fullimage: true,
@@ -144,7 +147,8 @@ const cards = {
             },
     	}
     },
-	//边狱的邪祟
+
+    //边狱的邪祟
     cy_szbbyd_sdxiechong: {
         enable: true,
         fullimage: true,
@@ -156,14 +160,14 @@ const cards = {
     	},
     	async content(event, trigger, player) {
     	    await player.discardPlayerCard(event.target, 'he', true);
-        
+
     	    const { filterTarget = () => true } = get.info({ name: 'cy_szbbyd_sdxiechong' });
     	    const { result: { targets } = {} } = await player.chooseTarget('请选择要弃置其牌的目标', filterTarget, target => {
     	        const att = get.attitude(get.player(), target._trueMe || target);
     	        if (att >= 0) return 0;
     	        return -att / target.countCards('he');
     	    });
-        
+
     	    if (targets?.[0]) {
     	        player.line(targets[0], 'green');
     	        player.discardPlayerCard(targets[0], 'he', true);
@@ -206,6 +210,7 @@ const cards = {
 			}
 		}
 	},
+
 	//新约·黑之章
 	cy_szbbyd_emxyheizhizhang:{
 		fullskin: true,
@@ -217,7 +222,7 @@ const cards = {
 		async onLose(event, trigger, player) {
 			const card = game.createCard('cy_szbbyd_emxybaizhizhang', 'heart', 1);
 			await player.equip(card);
-			
+
 			const next = game.createEvent(get.id(), false);
 			event.next.remove(next);
 			event.getParent(2).next.push(next);
@@ -228,7 +233,7 @@ const cards = {
 					(card, player, target) => target != player && target.countDiscardableCards(player, 'hej'),
 					target => get.effect(target, { name: 'guohe_copy' }, get.player(), get.player())
 				);
-				
+
 				if (bool && targets) {
 					player.line(targets, 'green');
 					await player.discardPlayerCard(targets[0], true, 'hej');

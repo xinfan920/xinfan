@@ -1,6 +1,7 @@
 import { lib, game, ui, get, ai, _status } from "../../../../noname.js";
 
 const characters = {
+
 //阴阳师
 //神启荒
 xinfan_shenqihuang: ["male", "qun",4,["xinfan_qishenqi","xinfan_qimingding","xinfan_qixinggui"], ["ext:阴阳师杀/fenbao/yys/juesebao/shenqihuang/xinfan_shenqihuang.jpg"]],
@@ -167,37 +168,49 @@ xinfan_hairen: ["female", "qun",3,["xinfan_haiyingren","xinfan_haihuiren","xinfa
 //玉藻前
 xinfan_yuzaoqian: ["male", "qun",4,["xinfan_yuduotian"], ["ext:阴阳师杀/fenbao/yys/juesebao/yuzaoqian/xinfan_yuzaoqian.jpg"]],
 
-
 //武烈
-	//烈黄盖
+//烈黄盖
 xinfan_liehuanggai: ["male", "wu", 4, ["xinfan_zhaxiang", "xinfan_kurou" ,"xinfan_renhuo"], ["ext:阴阳师杀/fenbao/yys/juesebao/wulie/xinfan_liehuanggai.jpg"]],
-    //烈张辽
-xinfan_liezhangliao: ["male", "wei", 4, ["xinfan_tuxi",  "xinfan_kuibing",  "xinfan_wucuo"], ["ext:阴阳师杀/fenbao/yys/juesebao/wulie/xinfan_liezhangliao.jpg"]],
-    //烈张角
-xinfan_liezhangjiao: ["male", "qun", 3, ["xinfan_jiaoyi",  "xinfan_xingdao","xinfan_zhangshi"], ["ext:阴阳师杀/fenbao/yys/juesebao/wulie/xinfan_liezhangjiao.jpg"]],
-    //烈王异
-xinfan_liewangyi: ["female", "wei", 3, ["xinfan_liezhenlie", "xinfan_liemiji"], ["ext:阴阳师杀/fenbao/yys/juesebao/wulie/xinfan_liewangyi.jpg"]],	
-    //烈关羽
-xinfan_lieguanyu: ["male","shu",  4, ["xinfan_zhonglun", "xinfan_aoyi"], ["ext:阴阳师杀/fenbao/yys/juesebao/wulie/xinfan_lieguanyu.jpg"]], 
-    //烈姜维
-xinfan_liejiangwei: ["male", "shu", 4, ["xinfan_weijian", "xinfan_kuzhi"], ["ext:阴阳师杀/fenbao/yys/juesebao/wulie/xinfan_liejiangwei.jpg"]],
-    //烈曹操
-xinfan_liecaocao: ["male", "qun", 4, ["xinfan_kuaichou", "xinfan_jisi", "xinfan_fuji"], ["ext:阴阳师杀/fenbao/yys/juesebao/wulie/xinfan_liecaocao.jpg"]],
-    //烈徐庶
-xinfan_liexvshu: ["male", "qun", 4, ["xinfan_yixing", "xinfan_renxia"], ["ext:阴阳师杀/fenbao/yys/juesebao/wulie/xinfan_liexvshu.jpg"]],
-    //烈赵云
-xinfan_liezhaoyun: ["male", "shu", 4, ["xinfan_jvqi", "xinfan_nuzhan"], ["ext:阴阳师杀/fenbao/yys/juesebao/wulie/xinfan_liezhaoyun.jpg"]],
-    //烈袁绍
-xinfan_lieyuanshao: ["male", "qun", 4, ["xinfan_lirui", "xinfan_shiya"], ["ext:阴阳师杀/fenbao/yys/juesebao/wulie/xinfan_lieyuanshao.jpg"]],
-    //烈诸葛亮
-xinfan_liezhugeliang: ["male", "shu", 7, ["xinfan_jieze", "xinfan_zhisheng"], ["ext:阴阳师杀/fenbao/yys/juesebao/wulie/xinfan_liezhugeliang.jpg"]],  
-    //烈庞统
-xinfan_liepangtong: ["male", "shu", 3, ["xinfan_lianhuan", "xinfan_niepan"], ["ext:阴阳师杀/fenbao/yys/juesebao/wulie/xinfan_liepangtong.jpg"]], 
-    //烈高顺
-xinfan_liegaoshun: ["male","qun",  4, ["xinfan_xianzhen", "xinfan_yongjue"], ["ext:阴阳师杀/fenbao/yys/juesebao/wulie/xinfan_liegaoshun.jpg"]],
-    //烈卧龙诸葛亮
-xinfan_liewolongzhugeliang: ["male", "shu", 3, ["xinfan_liangtianshu", "xinfan_liangqihe"], ["ext:阴阳师杀/fenbao/yys/juesebao/wulie/xinfan_liewolongzhugeliang.jpg"]], 
 
+//烈张辽
+xinfan_liezhangliao: ["male", "wei", 4, ["xinfan_tuxi",  "xinfan_kuibing",  "xinfan_wucuo"], ["ext:阴阳师杀/fenbao/yys/juesebao/wulie/xinfan_liezhangliao.jpg"]],
+
+//烈张角
+xinfan_liezhangjiao: ["male", "qun", 3, ["xinfan_jiaoyi",  "xinfan_xingdao","xinfan_zhangshi"], ["ext:阴阳师杀/fenbao/yys/juesebao/wulie/xinfan_liezhangjiao.jpg"]],
+
+//烈王异
+xinfan_liewangyi: ["female", "wei", 3, ["xinfan_liezhenlie", "xinfan_liemiji"], ["ext:阴阳师杀/fenbao/yys/juesebao/wulie/xinfan_liewangyi.jpg"]],	
+
+//烈关羽
+xinfan_lieguanyu: ["male","shu",  4, ["xinfan_zhonglun", "xinfan_aoyi"], ["ext:阴阳师杀/fenbao/yys/juesebao/wulie/xinfan_lieguanyu.jpg"]], 
+
+//烈姜维
+xinfan_liejiangwei: ["male", "shu", 4, ["xinfan_weijian", "xinfan_kuzhi"], ["ext:阴阳师杀/fenbao/yys/juesebao/wulie/xinfan_liejiangwei.jpg"]],
+
+//烈曹操
+xinfan_liecaocao: ["male", "qun", 4, ["xinfan_kuaichou", "xinfan_jisi", "xinfan_fuji"], ["ext:阴阳师杀/fenbao/yys/juesebao/wulie/xinfan_liecaocao.jpg"]],
+
+//烈徐庶
+xinfan_liexvshu: ["male", "qun", 4, ["xinfan_yixing", "xinfan_renxia"], ["ext:阴阳师杀/fenbao/yys/juesebao/wulie/xinfan_liexvshu.jpg"]],
+
+//烈赵云
+xinfan_liezhaoyun: ["male", "shu", 4, ["xinfan_jvqi", "xinfan_nuzhan"], ["ext:阴阳师杀/fenbao/yys/juesebao/wulie/xinfan_liezhaoyun.jpg"]],
+
+//烈袁绍
+xinfan_lieyuanshao: ["male", "qun", 4, ["xinfan_lirui", "xinfan_shiya"], ["ext:阴阳师杀/fenbao/yys/juesebao/wulie/xinfan_lieyuanshao.jpg"]],
+
+//烈诸葛亮
+xinfan_liezhugeliang: ["male", "shu", 7, ["xinfan_jieze", "xinfan_zhisheng"], ["ext:阴阳师杀/fenbao/yys/juesebao/wulie/xinfan_liezhugeliang.jpg"]],  
+
+//烈庞统
+xinfan_liepangtong: ["male", "shu", 3, ["xinfan_lianhuan", "xinfan_niepan"], ["ext:阴阳师杀/fenbao/yys/juesebao/wulie/xinfan_liepangtong.jpg"]], 
+
+//烈高顺
+xinfan_liegaoshun: ["male","qun",  4, ["xinfan_xianzhen", "xinfan_yongjue"], ["ext:阴阳师杀/fenbao/yys/juesebao/wulie/xinfan_liegaoshun.jpg"]],
+
+xinfan_liewolongzhugeliang: ["male", "shu", 3, ["xinfan_liangtianshu", "xinfan_liangqihe"], ["ext:阴阳师杀/fenbao/yys/juesebao/wulie/xinfan_liewolongzhugeliang.png"]], 
+
+//烈卧龙诸葛亮
 //星繁
 //星孙坚
 xinfan_xingsunjian: ["male", "wu", 4, ["xinfan_yinghun"],["ext:阴阳师杀/fenbao/yys/juesebao/xingfan/xinfan_xingsunjian.jpg"]],

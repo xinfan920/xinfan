@@ -1,9 +1,9 @@
 import { lib, game, ui, get, ai, _status } from "../../../noname.js";
 
 //全局技能需要以"_"开头才会加给所有角色
-
 /** @type { importCharacterConfig["skill"] } */
 const skills = {
+
 	/**
 	 * 全局技能示例
 	 * 和config中的按钮相关，设置所有角色摸牌阶段额外摸牌数
@@ -27,6 +27,7 @@ const skills = {
 			trigger.num += config > 0 ? config : 0;
 		},
 	},
+
 		//毒
 		_xinfan_du: {
 		trigger: {
@@ -42,7 +43,8 @@ const skills = {
                     await trigger.player.loseHp();
 		},
 	},
-	//时隙
+
+	    //时隙
 	    _xinfan_shixi: {
         trigger: {
             global: "phaseBegin",
@@ -65,7 +67,8 @@ const skills = {
             },
 			 },
  },
-	//永冻
+
+		//永冻
 		_xinfan_yongdong: {
 		trigger: {
                            global: "phaseBegin"
@@ -86,13 +89,13 @@ const skills = {
                             trigger.cancel();
 		},
 	},
+
 	/**
 	 * 每轮限X次 的全局定义
 	 * 使用方式：
 	 * cyRoundLimit:2,每轮限2次
 	 * 可以使用函数的形式，如果使用函数形式则参数与filter保持一致
 	 */
-
 	//联机切换bgm(持续时间到特定游戏时机或玩家死亡)
 	removeBgmOL: {
 		charlotte: true,
@@ -126,6 +129,7 @@ const skills = {
 			player.removeSkill("removeBgmOL")
 		}
 	},
+
 	//联机切换背景图片(持续时间到特定游戏时机)
 	removeBackGroundOL: {
 		charlotte: true,
@@ -141,7 +145,8 @@ const skills = {
 				if (img) {
 					img.style.opacity = "0";
 					setTimeout(() => {
-						img.remove(); // 渐隐后移除
+						// 渐隐后移除
+						img.remove();         
 					}, 600);
 				}
 			}, player.storage.removeBackGroundOL);
@@ -161,7 +166,8 @@ const skills = {
 				if (img) {
 					img.style.opacity = "0";
 					setTimeout(() => {
-						img.remove(); // 渐隐后移除
+						// 渐隐后移除
+						img.remove();         
 					}, 600);
 				}
 			}, player.storage.removeBackGroundOL);
@@ -187,6 +193,5 @@ Object.assign(lib.translate, {
 
 	_xinfan_shixi: "时隙",
 	_xinfan_shixi_info: "只有摸牌和出牌阶段的回合。",
-
 
 });

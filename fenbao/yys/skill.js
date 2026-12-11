@@ -1,12 +1,14 @@
 import { lib, game, ui, get, _status } from "../../../../noname.js";
+import piaoyi from "./piaoyi.js";
 import { createAllocation, allocateContent, openAllocation } from "./allocation.js";
 
 lib.element.player.xinfan_liangqihe_allocate = createAllocation;
 
+/** @type { importCharacterConfig['skill'] } */
 const watchers = new Map();
 const mirrors = new Map(), stateReaders = new Map();
 let viewPlayer, viewCards = [];
-const topCards = () => Array.from(ui.cardPile?.childNodes || []).slice(0, 7);
+const topCards = () => Array.from(ui.cardPile?.childNodes || []).slice(0, 2 * (game.roundNumber || 1));
 const isMirror = card => card?.hasGaintag?.("xinfan_liangtianshu");
 
 function clearMirrors(player) {
@@ -17,6 +19,7 @@ function clearMirrors(player) {
 function protectState(player) {
 	if (stateReaders.has(player) || !player.getState) return;
 	const original = player.getState, own = Object.hasOwn(player, "getState");
+
 	// 本体重连快照含hs区；只过滤本技能的映射，保留其他扩展提供的状态。
 	const reader = function (...args) {
 		const state = original.apply(this, args);
@@ -34,7 +37,7 @@ function restoreState(player) {
 	}
 	stateReaders.delete(player);
 }
-function placeMirrors(player, cards, used) {
+function placeMirrors(player, cards) {
 	protectState(player);
 	const old = mirrors.get(player) || [];
 	const changed = old.length !== cards.length || old.some((card, i) => card !== cards[i]);
@@ -46,7 +49,6 @@ function placeMirrors(player, cards, used) {
 	player.directgains(cards.slice(), false, "xinfan_liangtianshu");
 	cards.forEach((card, i) => {
 		card.dataset.lzglTianshu = String(i + 1);
-		card.classList.toggle("lzgl-tianshu-used", used);
 		card.node.gaintag.textContent = "天数";
 		card.parentNode.appendChild(card);
 	});
@@ -65,7 +67,7 @@ function closeView(player) {
 	viewPlayer = undefined;
 	viewCards = [];
 }
-function renderView(player, cards, used, copies) {
+function renderView(player, cards, copies) {
 	if (_status.over || !player.isUnderControl(true) || !player.isIn() || !player.hasSkill("xinfan_liangtianshu")) {
 		closeView(player);
 		return;
@@ -75,26 +77,27 @@ function renderView(player, cards, used, copies) {
 	viewCards = cards;
 	if (copies) {
 		copies.forEach((card, i) => { card.isFake = true; card._cardid = cards[i].cardid; });
-		placeMirrors(player, copies, used);
+		placeMirrors(player, copies);
 	}
 }
 function pushView(player) {
 	if (_status.over || !player.isIn() || !player.hasSkill("xinfan_liangtianshu")) return stopView(player);
-	const cards = topCards(), used = player.hasSkill("xinfan_liangtianshu_used");
+	const cards = topCards();
 	const old = mirrors.get(player) || [];
 	const copies = cards.map(card => old.find(copy => copy._cardid === card.cardid) || game.createFakeCards(card)[0]);
-	placeMirrors(player, copies, used);
+	placeMirrors(player, copies);
+
 	// 牌堆信息只单播给技能持有者，不放入storage、公共日志或全局广播。
 	if (player.isOnline()) {
-		player.send((owner, cards, used, copies) => lib.skill.xinfan_liangtianshu.renderView(owner, cards, used, copies), player, cards, used, copies);
-	} else if (player.isUnderControl(true)) renderView(player, cards, used);
+		player.send((owner, cards, copies) => lib.skill.xinfan_liangtianshu.renderView(owner, cards, copies), player, cards, copies);
+	} else if (player.isUnderControl(true)) renderView(player, cards);
 }
 function startView(player) {
 	if (_status.over || !player.isIn() || !player.hasSkill("xinfan_liangtianshu")) return stopView(player);
 	if (game.online) {
 		if (player.isUnderControl(true)) {
 			game.requestSkillData("xinfan_liangtianshu", "getTopCards", 5000).then(([ok, result]) => {
-				if (ok) renderView(player, result.cards, result.used, result.copies);
+				if (ok) renderView(player, result.cards, result.copies);
 			});
 		}
 		return;
@@ -119,19 +122,14 @@ function choiceSnapshot(event) {
 	if (!game.online) {
 		startView(event.player);
 		event.set("xinfan_liangtianshu_cards", topCards());
-		event.set("xinfan_liangtianshu_ready", !event.player.hasSkill("xinfan_liangtianshu_used"));
 	}
 }
 function availableCards(player, event = get.event()) {
 	if (!game.online) return topCards();
 	const choice = event?.xinfan_liangtianshu_cards ? event : event?.getParent(evt => Array.isArray(evt.xinfan_liangtianshu_cards), true, true);
-	return choice?.xinfan_liangtianshu_cards || (viewPlayer === player ? viewCards : []);
-}
-function canUse(player, event) {
-	return !player.hasSkill("xinfan_liangtianshu_used") && (!game.online || event.xinfan_liangtianshu_ready !== false);
+	return viewPlayer === player ? viewCards : choice?.xinfan_liangtianshu_cards || [];
 }
 
-// 校验客机返回的分配结果：每枚火焰恰好一次，伤害总量固定为X。
 export function damagePlan(moved, targets, num) {
 	if (!Array.isArray(moved) || moved.length !== targets.length + 1 || !moved.every(Array.isArray) || moved[0].length) return null;
 	const tokens = moved.flat();
@@ -141,6 +139,7 @@ export function damagePlan(moved, targets, num) {
 }
 
 const skills = {
+
     //阴阳师
     //海忍
     xinfan_haiyingren: {
@@ -380,6 +379,7 @@ const skills = {
             },
         },
     },
+
     //玉藻前
     xinfan_yuduotian: {
         audio: "ext:阴阳师杀/fenbao/yys/juesebao/yuzaoqian:2",
@@ -624,7 +624,8 @@ const skills = {
             },
         },
     },
-    //酒吞童子
+
+        //酒吞童子
         xinfan_guikuangqi: {
             audio: "ext:阴阳师杀/fenbao/yys/juesebao/jiutuntongzi:2",
             trigger: {
@@ -729,6 +730,7 @@ const skills = {
                 },
             },    
     },
+
     //狐妖
     xinfan_hujuqi: {
             audio: "ext:阴阳师杀/fenbao/yys/juesebao/yaohu:2",
@@ -787,6 +789,7 @@ const skills = {
                 }
             },
     },
+
     //时耀泷夜叉姬
     xinfan_shixi: {
         name: "时隙",
@@ -872,7 +875,8 @@ const skills = {
                 },
             },
     },
-   //卑弥呼
+
+    //卑弥呼
     xinfan_beirihui: {
             audio: "ext:阴阳师杀/fenbao/yys/juesebao/beimihu:2",
             trigger: {
@@ -926,6 +930,7 @@ const skills = {
                 trigger.num += Math.min(7, game.roundNumber);
             },
     },
+
     //修罗鬼童丸
     xinfan_guiluowang: {
             audio: "ext:阴阳师杀/fenbao/yys/juesebao/xiuluoguitongwan:2",
@@ -1052,6 +1057,7 @@ const skills = {
                 },
             },
     },
+
     //歌留多
     xinfan_gewuguang: {
             audio: "ext:阴阳师杀/fenbao/yys/juesebao/geliuduo:2",
@@ -1156,6 +1162,7 @@ const skills = {
                 player.draw();
             },
     },
+
     //不见岳
     xinfan_bushanxing: {
             audio: "ext:阴阳师杀/fenbao/yys/juesebao/bujianyue:2",
@@ -1263,6 +1270,7 @@ const skills = {
                     }    
             },
     },
+
     //御怨般若
     xinfan_boyuyuan: {
             audio: "ext:阴阳师杀/fenbao/yys/juesebao/yuyuanbore:2",
@@ -1344,6 +1352,7 @@ const skills = {
                 },           
             },  
     },   
+
     //鬼王酒吞童子
     xinfan_tunfentian: {
             audio: "ext:阴阳师杀/fenbao/yys/juesebao/guiwangjiutuntongzi:2",
@@ -1428,6 +1437,7 @@ const skills = {
                 }
             },
     },
+
     //梦山白藏主
     xinfan_baizhanmeng: {
             audio: "ext:阴阳师杀/fenbao/yys/juesebao/mengshanbaizangzhu:2",
@@ -1537,6 +1547,7 @@ const skills = {
                 },
             },
     },
+
     //封阳君
     xinfan_fengfengyang: {
             audio: "ext:阴阳师杀/fenbao/yys/juesebao/fengyangjun:2",
@@ -1643,6 +1654,7 @@ const skills = {
                 },
             },
     },  
+
     //葛叶
     xinfan_gehuanhua: {
             audio: "ext:阴阳师杀/fenbao/yys/juesebao/geye:2",
@@ -1930,6 +1942,7 @@ const skills = {
                 combo: 'xinfan_huiyuejing',
             },
     },
+
     //追月神
     xinfan_zhuiqinghui: {
             audio: "ext:阴阳师杀/fenbao/yys/juesebao/zhuiyueshen:1",
@@ -1975,6 +1988,7 @@ const skills = {
                     }
             },
     },
+
     //因幡辉夜姬
     xinfan_fanyuanman: {
             audio: "ext:阴阳师杀/fenbao/yys/juesebao/yinfanhuiyeji:2",
@@ -2070,6 +2084,7 @@ const skills = {
                 trigger.num++;
             },
     },
+
     //寻香行
     xinfan_xunxiangyin: {
             audio: "ext:阴阳师杀/fenbao/yys/juesebao/xunxiangxing:2",
@@ -2145,6 +2160,7 @@ const skills = {
                 }
             },
     },
+
     //稻荷神御馔津
     xinfan_daofengmou: {
             audio: "ext:阴阳师杀/fenbao/yys/juesebao/daoheshenyuzhuanjing:2",
@@ -2282,6 +2298,7 @@ const skills = {
                 },
             },
     },
+
     //本真三尾狐
     xinfan_huhuying: {
             audio: "ext:阴阳师杀/fenbao/yys/juesebao/benzhensanweihu:2",
@@ -2331,6 +2348,7 @@ const skills = {
                 }          
             },
     },
+
     //月读
     xinfan_yuexvdan: {
             audio: "ext:阴阳师杀/fenbao/yys/juesebao/yuedu:2",
@@ -2550,6 +2568,7 @@ const skills = {
                 }
             },
     },
+
     //泷夜叉姬
     xinfan_chalongyue: {
             audio: "ext:阴阳师杀/fenbao/yys/juesebao/longyechaji:2",
@@ -2730,6 +2749,7 @@ const skills = {
                 },
             },
     },        
+
     //伊邪娜美
     xinfan_meifenzheng: {
             audio: "ext:阴阳师杀/fenbao/yys/juesebao/yixienamei:2",
@@ -2829,6 +2849,7 @@ const skills = {
                 },
             },
     },
+
     //孔雀明王
     xinfan_quemili: {
             audio: "ext:阴阳师杀/fenbao/yys/juesebao/kongquemingwang:2",
@@ -2944,6 +2965,7 @@ const skills = {
                 unequip: true,
             },
     },
+
     //言灵
     xinfan_yanyuzui: {
             audio: "ext:阴阳师杀/fenbao/yys/juesebao/yanling:2",
@@ -3108,6 +3130,7 @@ const skills = {
                 },
             },    
     },               
+
     //聆海金鱼姬
     xinfan_yulinghai: {
             audio: "ext:阴阳师杀/fenbao/yys/juesebao/linghaijinyuji:3",
@@ -3200,6 +3223,7 @@ const skills = {
                 }                                               
             },
     },   
+
     //骁浪荒川之主
     xinfan_chuanxiaolang:{
             audio: "ext:阴阳师杀/fenbao/yys/juesebao/xiaolanghuangchuanzhizhu:1",
@@ -3353,6 +3377,7 @@ const skills = {
                 },
             },
     },                                                                        
+
     //空相面灵气
     xinfan_miankongxiang: {
             audio: "ext:阴阳师杀/fenbao/yys/juesebao/kongxiangmianlingqi:4",
@@ -3422,6 +3447,7 @@ const skills = {
                 }
             },
         },             
+
     //流光追月神
     xinfan_zhuiliuguang: {
             audio: "ext:阴阳师杀/fenbao/yys/juesebao/liuguangzhuiyueshen:2",
@@ -3511,6 +3537,7 @@ const skills = {
                 }, 
             },
     },
+
     //禅心云外镜
     xinfan_chanjiekong: {
             audio: "ext:阴阳师杀/fenbao/yys/juesebao/chanxinyunwaijing:2",
@@ -3628,6 +3655,7 @@ const skills = {
                 },
             },  
     },            
+
     //季
     xinfan_jisiji: {
             trigger: {
@@ -3785,6 +3813,7 @@ const skills = {
 				await player.useSkill('xinfan_jisiji'); 
 			},
 	},        
+
     //平将门
     xinfan_pingluanzhen: {
             audio: "ext:阴阳师杀/fenbao/yys/juesebao/pingjiangmen:1",
@@ -3953,6 +3982,7 @@ const skills = {
             	}                   
             },         
     },
+
     //须佐之男
     xinfan_xushenyou: {
         	audio: "ext:阴阳师杀/fenbao/yys/juesebao/xuzuozhinan:1",
@@ -4009,7 +4039,7 @@ const skills = {
                         : function (card, player, target) {
                             return !target.hasSkill('xinfan_xushenyou');
                         };
-                        debugger;
+                        ;
                         const result = await player
                             .chooseTarget(filter, `###神佑###令 须佐之男  对一名其他角色造成一点伤害并获得一点护甲，然后你本回合内造成伤害时，防止之？`, 1)
                             .set('ai', target => {
@@ -4088,6 +4118,7 @@ const skills = {
                 }
             },
     },
+
     //天羽羽斩
     xinfan_xuxingjian: {
             init(player) {
@@ -4147,6 +4178,7 @@ const skills = {
                 player.update();
             },
     },
+
     //雪御前
     xinfan_xueqianxue: {
             audio: "ext:阴阳师杀/fenbao/yys/juesebao/xueyuqian:3",
@@ -4226,7 +4258,8 @@ const skills = {
                 }
             },     
     },
-    //荒骷髅
+
+            //荒骷髅
             xinfan_kuhaixi: {
             audio: "ext:阴阳师杀/fenbao/yys/juesebao/huangkulou:2",
             forceDie: true,
@@ -4463,7 +4496,8 @@ const skills = {
                 next.set("phaseList", ["phaseDraw", "phaseUse"]);
 		    },
     },			
-    //神堕八岐大蛇
+
+	//神堕八岐大蛇
 	xinfan_sheqiying: {
             audio: "ext:阴阳师杀/fenbao/yys/juesebao/shenduobaqidashe:2",
             priority:15,
@@ -4570,6 +4604,7 @@ const skills = {
                 }
             },
     },
+
     //巫女之怨
     xinfan_shebeiming: {
             audio: "ext:阴阳师杀/fenbao/yys/juesebao/wunvzhiyuan:2",
@@ -4601,6 +4636,7 @@ const skills = {
                 await player.reinitCharacter(player.name1 == 'xinfan_wunvzhiyuan' ? player.name1 : player.name2, 'xinfan_shenduobaqidashe');
             },
     },
+
     //祸津神
     xinfan_huohuozhou: {
             audio: "ext:阴阳师杀/fenbao/yys/juesebao/huojingshen:2",
@@ -4685,6 +4721,7 @@ const skills = {
                 },
             },
     },
+
     //蝉冰雪女
     xinfan_xueyongdong: {
             audio: "ext:阴阳师杀/fenbao/yys/juesebao/chanbingxuenv:2",
@@ -4809,6 +4846,7 @@ const skills = {
                 },
             },
     },
+
     //初翎山风
     xinfan_shanchuling: {
             audio: "ext:阴阳师杀/fenbao/yys/juesebao/chulingshanfeng:3",
@@ -4929,7 +4967,8 @@ const skills = {
                 },
             },
     },
-    //天韧剑心鬼切
+
+            //天韧剑心鬼切
             xinfan_qietianren: {
             audio: "ext:阴阳师杀/fenbao/yys/juesebao/tianrenjianxinguiqie:2",
             trigger: {
@@ -5017,6 +5056,7 @@ const skills = {
                 },
             },
     },
+
     //茨木童子
     xinfan_cihaoyi: {
             audio: "ext:阴阳师杀/fenbao/yys/juesebao/cimutongzi:2",
@@ -5101,6 +5141,7 @@ const skills = {
                 }
             },
     },
+
     //源赖光
     xinfan_guangxueqi: {
             audio: "ext:阴阳师杀/fenbao/yys/juesebao/yuanlaiguang:1",
@@ -5200,6 +5241,7 @@ const skills = {
                 await trigger.player.damage(1);
             },
     },
+
     //帝释天
     xinfan_dizhanfang: {
             audio: "ext:阴阳师杀/fenbao/yys/juesebao/dishitian:2",
@@ -5390,6 +5432,7 @@ const skills = {
                 trigger.num = 0;
             },
     },
+
     //寻森小鹿男
     xinfan_lusenxin: {
             audio: "ext:阴阳师杀/fenbao/yys/juesebao/xunsenxiaolunan:2",
@@ -5467,6 +5510,7 @@ const skills = {
                 }
             },
     },
+
     //鬼童丸
     xinfan_guiyueyin: {
             audio: "ext:阴阳师杀/fenbao/yys/juesebao/guitongwan:1",
@@ -5586,6 +5630,7 @@ const skills = {
                 }
             },
     },
+
     //鬼切
     xinfan_guijianshan: {
             audio: "ext:阴阳师杀/fenbao/yys/juesebao/guiqie:2",
@@ -5613,6 +5658,7 @@ const skills = {
                 }
             },
     },
+
     //紧那罗
     xinfan_jinzouxu: {
             audio: "ext:阴阳师杀/fenbao/yys/juesebao/jinnaluo:2",
@@ -5807,6 +5853,7 @@ const skills = {
                 },
             }, 
     },             
+
     //龙珏
     xinfan_longcuijian: {
             audio: "ext:阴阳师杀/fenbao/yys/juesebao/longjue:3",
@@ -5889,6 +5936,7 @@ const skills = {
                 },
             },
     },
+
     //缚骨清姬
     xinfan_du: {
             mark: true,
@@ -5979,6 +6027,7 @@ const skills = {
                 },
             },
 	},
+
     //铃鹿御前
     xinfan_lulanggui: {
             enable: 'phaseUse',
@@ -6121,6 +6170,7 @@ const skills = {
 			trigger.num = 1;
 		    },
     },
+
     //心友犬神
     xinfan_xinyou: {
             audio: "ext:阴阳师杀/fenbao/yys/juesebao/xinyouquanshen:2",
@@ -6206,6 +6256,7 @@ const skills = {
                 trigger.effectCount += player.getStorage('xinfan_xinyou').length;
             },         
     },
+
     //千姬
     xinfan_chaoge:{
             forced: true,
@@ -6295,6 +6346,7 @@ const skills = {
                 },
             },
     },
+
     //神启荒
     xinfan_qishenqi: {
             audio: "ext:阴阳师杀/fenbao/yys/juesebao/shenqihuang:2",
@@ -6396,11 +6448,10 @@ const skills = {
             },
     },
 
-
-    //武烈
-    //烈卧龙诸葛亮
+	//武烈
+	//烈卧龙诸葛亮
 	xinfan_liangtianshu: {
-        audio: "sbhguanxing",
+        audio: "sbguanxing",
 		enable: ["chooseToUse", "chooseToRespond"],
 		init: startView, onremove: stopView, ondisable: true,
 		startView, renderView, closeView, getCards: availableCards,
@@ -6409,18 +6460,20 @@ const skills = {
 			cardEnabled2(card, player) {
 				if (!isMirror(card)) return;
 				const event = get.event();
-				if (!canUse(player, event) || !["chooseToUse", "chooseToRespond"].includes(event.name) || event.skill
-					|| !availableCards(player).some(real => real.cardid === card._cardid)
-					|| ui.selected.cards.some(selected => selected !== card && isMirror(selected))) return false;
+				if (!["chooseToUse", "chooseToRespond"].includes(event.name) || (event.skill && !get.info(event.skill)?.viewAs)
+					|| !availableCards(player).some(real => real.cardid === card._cardid)) return false;
 			},
 			cardDiscardable(card) { if (isMirror(card)) return false; },
-			cardEnabled(card, player) { if (isMirror(card) && player.hasSkill("xinfan_liangtianshu_used")) return false; },
+			targetInRange(card, player) {
+				if (card.storage?.xinfan_liangtianshu || [card, ...(card.cards || [])].some(current =>
+					isMirror(current) || availableCards(player).some(real => real.cardid === current.cardid))) return true;
+			},
 		},
 		filter(event, player) {
-			return !event.responded && canUse(player, event) && availableCards(player, event).some(card => event.filterCard(card, player, event));
+			return !event.responded && availableCards(player, event).some(card => event.filterCard(card, player, event));
 		},
 		hiddenCard(player, name) {
-			return canUse(player, get.event()) && availableCards(player).some(card => get.name(card, player) === name);
+			return availableCards(player).some(card => get.name(card, player) === name);
 		},
 		chooseButton: {
 			dialog(event, player) { return ui.create.dialog("天数：使用或打出一张牌堆顶牌", availableCards(player, event), "hidden"); },
@@ -6435,15 +6488,15 @@ const skills = {
 					viewAs: links[0], card: links[0],
 					async precontent(event, trigger, player) {
 						const card = lib.skill.xinfan_liangtianshu_backup.card;
-						if (player.hasSkill("xinfan_liangtianshu_used") || !lib.skill.xinfan_liangtianshu.getCards(player).includes(card)) {
+						if (!lib.skill.xinfan_liangtianshu.getCards(player).includes(card)) {
 							event.result.bool = false;
 							event.result.cancel = true;
 							return;
 						}
-						player.addTempSkill("xinfan_liangtianshu_used", { global: "phaseBefore" });
 						player.logSkill("xinfan_liangtianshu");
 						event.result.cards = [card];
 						event.result.card = get.autoViewAs(card, [card]);
+						event.result.card.storage = { ...event.result.card.storage, xinfan_liangtianshu: true };
 						lib.skill.xinfan_liangtianshu.startView(player);
 					},
 				};
@@ -6453,36 +6506,34 @@ const skills = {
 		sync: {
 			getTopCards(player) {
 				startView(player);
-				return { cards: player.isIn() && player.hasSkill("xinfan_liangtianshu") ? topCards() : [], copies: mirrors.get(player) || [], used: player.hasSkill("xinfan_liangtianshu_used") };
+				return { cards: player.isIn() && player.hasSkill("xinfan_liangtianshu") ? topCards() : [], copies: mirrors.get(player) || [] };
 			},
 		},
 		mark: true, marktext: "天",
-		intro: { content: "牌堆顶七张牌仅对本人可见；使用与打出共用每回合一次的次数。" },
+		intro: { content: "牌堆顶前2X张牌始终仅对你可见并映射至手牌，你可以将这些牌视为手牌使用或打出且无距离限制（X为游戏轮数）。" },
 		group: ["xinfan_liangtianshu_view", "xinfan_liangtianshu_map"],
 		subSkill: {
 			backup: {},
-			used: { charlotte: true },
 			map: {
 				trigger: { player: ["useCardBefore", "respondBefore"] },
 				forced: true, popup: false, firstDo: true, priority: 100,
 				filter(event) { return event.cards?.some(isMirror); },
 				async content(event, trigger, player) {
 					const copies = trigger.cards.filter(isMirror), pile = topCards();
-					if (player.hasSkill("xinfan_liangtianshu_used") || copies.length !== 1 || !pile.some(card => card.cardid === copies[0]._cardid)) {
+					if (new Set(copies.map(card => card._cardid)).size !== copies.length || copies.some(copy => !pile.some(card => card.cardid === copy._cardid))) {
 						trigger.cancel();
 						startView(player);
 						return;
 					}
-					const real = pile.find(card => card.cardid === copies[0]._cardid);
-					trigger.cards = trigger.cards.map(card => card === copies[0] ? real : card);
+					trigger.cards = trigger.cards.map(card => isMirror(card) ? pile.find(real => real.cardid === card._cardid) : card);
 					trigger.card.cards = trigger.cards.slice();
-					player.addTempSkill("xinfan_liangtianshu_used", { global: "phaseBefore" });
+					trigger.card.storage = { ...trigger.card.storage, xinfan_liangtianshu: true };
 					player.logSkill("xinfan_liangtianshu");
 					startView(player);
 				},
 			},
 			view: {
-				trigger: { global: ["gameStart", "phaseBefore"], player: ["enterGame", "dieAfter"] },
+				trigger: { global: ["gameStart", "roundStart", "phaseBefore"], player: ["enterGame", "dieAfter"] },
 				forced: true, silent: true, forceDie: true,
 				async content(event, trigger, player) { startView(player); },
 			},
@@ -6490,7 +6541,6 @@ const skills = {
 		ai: {
 			order: 8, respondSha: true, respondShan: true, save: true,
 			skillTagFilter(player, tag) {
-				if (!canUse(player, get.event())) return false;
 				const names = tag === "respondSha" ? ["sha"] : tag === "respondShan" ? ["shan"] : ["tao", "jiu"];
 				return availableCards(player).some(card => names.includes(get.name(card, player)));
 			},
@@ -6534,7 +6584,7 @@ const skills = {
 			}
 			if (!player.isIn()) return;
 			const num = ["red", "black"].includes(color) ? colors.filter(current => current === color).length : 0;
-			// 自己展示的牌本就在手中，不制造虚假的再次获牌事件。
+
 			const gains = shown.filter(card => card !== own && (get.position(card, true) === "o" || get.owner(card)?.getCards("h").includes(card)));
 			if (gains.length) await player.gain(gains, "gain2");
 			if (!player.isIn() || num <= 0) return;
@@ -6567,7 +6617,8 @@ const skills = {
 		},
 		ai: { order: 9, fireAttack: true, result: { player: 2 } },
 	},
-                    //烈曹操
+
+                     //烈曹操
                      xinfan_kuaichou:{
                 audio: "spolzhubei",
                 trigger:{
@@ -6585,6 +6636,7 @@ const skills = {
                 async content(event, trigger, player) {
                     await player.chooseToUse({
                         filterCard(card) {
+
                             /*if (get.itemtype(card) != "card" || !["h", "s", "h"].includes(get.position(card))) {
                                 return false;
                             }*/
@@ -6699,7 +6751,7 @@ const skills = {
                             position: "he",
                             viewAs: { name: links[0][2], nature: links[0][3] },
                             precontent() {
-                                
+
                             },
                         };
                     },
@@ -6727,7 +6779,8 @@ const skills = {
                     },
                 },
             },
-                                        //烈赵云
+
+ 				 //烈赵云
  				 xinfan_jvqi: {
 						 audio: "longdan",
 						trigger: {
@@ -6818,7 +6871,8 @@ const skills = {
 							}
 						},
 					},
-                                          //烈袁绍
+
+                    //烈袁绍
                     xinfan_lirui: {
 						enable: ["chooseToUse", "chooseToRespond"],
 						filterCard: true,
@@ -6860,6 +6914,7 @@ const skills = {
 								if (typeof item !== "object" || !game.hasNature(item, "linked") || game.countPlayer(cur => cur.isLinked()) < 2) {
 									return res;
 								}
+
 								//let used = player.getCardUsable('sha') - 1.5, natures = ['thunder', 'fire', 'ice', 'kami'];
 								let uv = player.getUseValue(item, true);
 								if (uv <= 0) {
@@ -6974,7 +7029,8 @@ const skills = {
 							},
 						},
 					},
-                                        //烈徐庶
+
+                    //烈徐庶
                     xinfan_yixing: {
 						 audio: "friendxiaxing",
 						usable: 1,
@@ -7191,7 +7247,8 @@ const skills = {
 							},
 						},
 					},
-                            //烈诸葛亮
+
+        //烈诸葛亮
         xinfan_jieze: {
         forced: true,
         audio: "sbguanxing",
@@ -7267,7 +7324,8 @@ const skills = {
             },
         },
     },
-                                                  //烈王异
+
+                                                             //烈王异
                                                              xinfan_liezhenlie: { 
 									audio:"oldmiji",
                               trigger: {
@@ -7312,9 +7370,11 @@ const skills = {
 					         trigger.player.useCard({name:trigger.card.name},player,false);
 				},
                                             ai: {
-                                             order: 9,          // 高优先级执行（数字越大优先级越高）
+                                             // 高优先级执行（数字越大优先级越高）
+                                             order: 9,                              
                                              result: {
-                                               target: 1,       // 主动选择目标（正数=优先选择友方）
+                                               // 主动选择目标（正数=优先选择友方）
+                                               target: 1,                           
                                              }
                                            },               
                                               },                                            
@@ -7358,7 +7418,8 @@ const skills = {
 			                               player.draw();
 		                           },
            },
-                                //烈张角
+
+ 				    //烈张角
  				    xinfan_jiaoyi: {
  				    audio: "sbguidao",
         trigger: {
@@ -7455,7 +7516,8 @@ const skills = {
                 return ui.create.dialog('行道', [list, 'vcard']);
             },
             filter(button, player) {
-                return true; //无视规则
+                //无视规则
+                return true;       
             },
             check(button) {
                 return 1;
@@ -7573,7 +7635,8 @@ const skills = {
                 });
         },
     },
-                                                  //烈关羽
+
+                            //烈关羽
                             xinfan_zhonglun: {
                         enable: "phaseUse",
                         usable: 1,
@@ -7704,7 +7767,8 @@ const skills = {
                                     };
                                 },
                             },
-                            damage: { //于damageBegin123进行拦截，抗性拦不住的说
+                            //于damageBegin123进行拦截，抗性拦不住的说
+                            damage: {                              
                                 trigger: {
                                     global: ["damageCancelled", "damageZero"]
                                 },
@@ -7755,7 +7819,8 @@ const skills = {
                                     trigger.num += player.countMark("xinfan_aoyi");
                                 },
                             },
-                            damage1: { //于首尾进行拦截，抗性拦不住的说
+                            //于首尾进行拦截，抗性拦不住的说
+                            damage1: {                  
                                 priority: -99999999999999999999999999999999999999999999999999999999999999999999999999999999999999,
                                 trigger: {
                                     source: ["damageBegin", "damageBegin4"]
@@ -7794,7 +7859,8 @@ const skills = {
                             },
                         },
                     },
-     //烈刘宏
+
+    //烈刘宏
     xinfan_guoku: {
             audio: "yujue",
         trigger: {
@@ -7949,7 +8015,8 @@ const skills = {
             trigger.player.draw(2);
         },
     },
-                      //烈黄盖
+
+ 				    //烈黄盖
  				    xinfan_zhaxiang: {
  				   audio: "sbzhaxiang",
         trigger: {
@@ -8084,7 +8151,8 @@ const skills = {
             },
         },
     },
-                       //烈张辽
+
+                     //烈张辽
                      xinfan_tuxi: {
         group: ['xinfan_tuxi_1', 'xinfan_tuxi_2'],
         subSkill: {
@@ -8260,7 +8328,8 @@ const skills = {
             },
         },
     },
-                               //烈姜维
+
+                                //烈姜维
                                 xinfan_weijian: {
                                     audio: "kunfen",
                          mark: true,
@@ -8426,7 +8495,8 @@ const skills = {
 								}
 							}
 						},
-                             //烈庞统
+
+						    //烈庞统
 						    xinfan_lianhuan: {
 						audio: "sblianhuan",
         enable: 'phaseUse',
@@ -8526,7 +8596,8 @@ const skills = {
                                 async content(event, trigger, player) {
                                     player.maxHp=game.players.length
                                     await player.reviveEvent(game.countPlayer());
-                                    await player.drawTo(game.countPlayer() - 1); //已经复活，需要减去自己
+                                    //已经复活，需要减去自己
+                                    await player.drawTo(game.countPlayer() - 1);              
                                 },
                             },
                         },
@@ -8546,7 +8617,8 @@ const skills = {
                             });
                         },
                     },
-                 //烈高顺
+
+//烈高顺
 xinfan_xianzhen: {
     audio: "rexianzhen",
   init: function (player) {
@@ -8643,8 +8715,8 @@ xinfan_xianzhen: {
             },
         },
 
-        //星繁
-        //星陆逊
+            //星繁
+            //星陆逊
             xinfan_xinglianying:{
             forced: true,
             priority:15,
@@ -8703,7 +8775,7 @@ xinfan_xianzhen: {
             },
             },
 
-        //星周宣
+    //星周宣
     xinfan_wuwei: {
         enable: ['chooseToUse', 'chooseToRespond'],
         usable: 1,
@@ -8837,7 +8909,8 @@ xinfan_xianzhen: {
             },
         },
     },
-                                   //星徐氏
+
+                                //星徐氏
                                 xinfan_bugua: {
                                     audio: "wengua",
         trigger: {
@@ -8933,7 +9006,8 @@ xinfan_xianzhen: {
             },
         },
     },
-					 //星蔡文姬
+
+						    //星蔡文姬
 						    xinfan_boyue: {
                                 audio: "chenqing",
         forced: true,
@@ -9088,9 +9162,8 @@ xinfan_xianzhen: {
             },
         },
     },
-						
- 
-                            //星王异
+
+                          //星王异
                           xinfan_zhenlie: {
                                  audio: "oldzhenlie",
                         trigger: {
@@ -9203,6 +9276,7 @@ xinfan_xianzhen: {
             }
         },
           },
+
                           //星孙坚
                           xinfan_yinghun: {
                           trigger: {
@@ -9272,7 +9346,8 @@ xinfan_xianzhen: {
                              },
                              },
                              },
-                             //星夏侯氏
+
+			  //星夏侯氏
 			  xinfan_degui: {
 						audio: "qiaoshi",
         trigger: {
@@ -9410,8 +9485,28 @@ xinfan_xianzhen: {
             }
         },
     },
+        xinfan_yanyv: {
+        audio: "yanyv",
+            trigger: {
+                global: 'useCardToTargeted',
+            },
+            filter(event, player) {
+                return get.tag(event.card, 'damage') && event.target == player && event.player != player;
+            },
+            frequent: true,
+            async content(event, trigger, player) {
+                const result = await trigger.player
+                    .chooseBool(`###燕语###取消此牌对${get.translation(trigger.target)}的目标效果。改为获得观看并获得夏侯氏一张牌。`)
+                    .set('ai', () => true)
+                    .forResult();
+                if (result.bool) {
+                    trigger.getParent().excluded.add(trigger.target);
+                    await trigger.player.gainPlayerCard(player, 1, "he", true, "visible");
+                }
+            },
+        },
 
-                    //星卧龙凤雏
+    //星卧龙凤雏
     xinfan_longpo: {
         marktext: '魄',
         intro: {
@@ -9533,7 +9628,8 @@ xinfan_xianzhen: {
         async content(event, trigger, player) {
             player.storage.xinfan_huizhuan++;
             player.storage.xinfan_wolongfengchu = !player.storage.xinfan_wolongfengchu;
-            // 更换立绘，引用本体武将图片，不需要直接删掉
+
+             // 更换立绘，引用本体武将图片，不需要直接删掉
              game.broadcastAll(function (player) {
             if (player.storage.xinfan_wolongfengchu) {
                 if (player.name1 == 'xinfan_xingwolongfengchu') {
@@ -9553,7 +9649,7 @@ xinfan_xianzhen: {
                     player.smoothAvatar(false);
                     player.node.avatar2.setBackground('sb_pangtong', 'character');
                 }
-                
+
             }
             }, player);
             const num = player.getDamagedHp();
@@ -9602,15 +9698,15 @@ xinfan_xianzhen: {
                     player.smoothAvatar(false);
                     player.node.avatar2.setBackground('sb_pangtong', 'character');
                 }
-                
+
             }
             }, player);
                 },
             },
         },
     },
- 
-                                          //星周仓
+
+						                  //星周仓
 						                  xinfan_zhongyong: {
                                             audio: "mobilezhongyong",
  trigger: {
@@ -9689,7 +9785,7 @@ xinfan_xianzhen: {
         },
     },
 
-                    //星司马昭
+                     //星司马昭
                      xinfan_daigong: {
                         audio: "jsrgqiantun",
         trigger: {
@@ -9807,7 +9903,7 @@ xinfan_xianzhen: {
         },
     },
 
-                    //星费祎
+ 				    //星费祎
  				    xinfan_huyuan: {
  				    audio: "yanru",
         trigger: {
@@ -9956,7 +10052,8 @@ xinfan_xianzhen: {
             },
         },
     },
-         //星钟会
+
+    //星钟会
     xinfan_quanji: {
         audio: "requanji",
         priority:1,
@@ -10131,7 +10228,7 @@ xinfan_xianzhen: {
                     global: 'damageBegin',
                 },
                 filter(event) {
-                    debugger;
+                    ;
                     return event.player.countExpansions('xinfan_quanji') > 0 && event.parent.name != 'xinfan_paiyi_damage';
                 },
                 async cost(event, trigger, player) {
@@ -10157,7 +10254,8 @@ xinfan_xianzhen: {
             },
         },
     },
-          //星孙鲁班
+
+    //星孙鲁班
     xinfan_fugu: {
     audio: "rejiaojin",
         forced: true,
@@ -10239,7 +10337,7 @@ xinfan_xianzhen: {
         },
     },
 
-                   //星于吉
+                        //星于吉
                         xinfan_guanshi: {
                             audio: "potfuji",
         trigger: {
@@ -10554,8 +10652,8 @@ xinfan_xianzhen: {
                             },
                         },
                     },
- 
-                         //星童渊
+
+                      //星童渊
                       xinfan_bailian: {
                          audio: "chuanshu", 
         trigger: {
@@ -10665,7 +10763,7 @@ xinfan_xianzhen: {
             return false;
         },
         chooseButton: {
-        
+
             dialog(event, player) {
                 player.logSkill("longdan_tongyuan");
                 const list = [];
@@ -10795,8 +10893,7 @@ xinfan_xianzhen: {
         },
     },
 
-
-             //星魏延
+ 				//星魏延
  				xinfan_kuanggu: {
         group: ['xinfan_kuanggu_end','xinfan_kuanggu_and'],
         forced: true,
@@ -10943,11 +11040,11 @@ if (player.group == 'shu') {
                 },
             },
 
-
              },
-        
+
     },
-                          //星诸葛果
+
+ 			                    //星诸葛果
  			                    xinfan_chenyuan: {
  			                priority:3,
                         trigger: {
@@ -10959,9 +11056,11 @@ if (player.group == 'shu') {
                         },
                         forced: true,
                         content() {
-                            let cards = player.getCards("h"); //
+                            //
+                            let cards = player.getCards("h");   
                             player.addGaintag(cards, "xinfan_chenyuan_tag");
-                            //player.markAuto("dcqiqin", cards);
+
+                        //player.markAuto("dcqiqin", cards);
                         },
                         audio: "qirang",
                         group: "xinfan_chenyuan_restore",
@@ -11028,149 +11127,9 @@ if (player.group == 'shu') {
                             },
                         },
                     },
-                    xinfan_piaoyi: {
-                        forced: true,
-                        subSkill: {
-                            gain: {
-                                trigger: {
-                                    player: "gainAfter",
-                                    global: "loseAsyncAfter",
-                                },
-                                forced: true,
-                                filter: function(event, player) {
-                                    return player.countCards("h");
-                                },
-                                audio: "yuhua",
-                                content: function * (event, map) {
-                                    var trigger = map.trigger,
-                                        player = map.player,
-                                        num = trigger.num;
-                                    var cards = player.getCards("h");
-                                    player.storage.daoguishuaju = 0;
-                                    var result = yield player.chooseControl(["牌堆顶", "牌堆底"], true).set("prompt", "飘逸：请将手牌以任意顺序置于牌堆顶或牌堆底").set("choiceList", ["牌堆顶", "牌堆底"]).set("ai", () => {
-                                        if (_status.event.triggerx.bottom || _status.event.triggerx.player == _status.event.player) return 1;
-                                        return 0;
-                                    }).set("triggerx", trigger);
-                                    var next = yield player.chooseToMove("以任意顺序置于" + (result.index == "0"?"牌堆顶" : "牌堆底"), true).set("list", [
-                                        [result.index == "0"?"牌堆顶" : "牌堆底", cards]
-                                    ]).set('processAI', function(list) {
-                                        var check = function(card) {
-                                            var player = _status.event.player,
-                                                next = _status.event.targetx;
-                                            var att = get.attitude(player, next);
-                                            var judge = next.getCards('j')[tops.length];
-                                            if (judge) {
-                                                return get.judge(judge)(card) * att;
-                                            }
-                                            return next.getUseValue(card) * att;
-                                        }
-                                        var cards = list[0][1].slice(0),
-                                            tops = [];
-                                        while (cards.length > 0) {
-                                            cards.sort(function(a, b) {
-                                                return check(b) - check(a);
-                                            });
-                                            tops.push(cards.shift());
-                                        }
-                                        return [tops];
-                                    }).set("targetx", trigger.player);
-                                    var list = next.moved[0];
-                                    if (result.index == "0") list.reverse();
-                                    var next = player.lose(list, ui.cardPile);
-                                    if (result.index == 0) next.insert_card = true;
-                                    game.log(player, "将", list.length, "张牌置于了", result.index == 0?"牌堆顶" : "牌堆底");
-                                },
-                            },
-                        },
-                        group: "xinfan_piaoyi_gain",
-                        enable: ['chooseToUse', 'chooseToRespond'],
-                        onChooseToRespond: function(event) {
-                            if (!game.online) {
-                                const player = event.player;
-                                event.set("xinfan_piaoyi_cards", get.cards(2 * game.roundNumber, true));
-                            };
-                        },
-                        filter: function(event) {
-                            return event.xinfan_piaoyi_cards.length > 0;
-                        },
-                        audio: "yuhua",
-                        onChooseToUse: function(event) {
-                                const player = event.player;
-                                event.set("xinfan_piaoyi_cards", get.cards(2 * game.roundNumber, true));        
-                        },
-                        hiddenCard: function(player, name) {
-                            if (!lib.inpile.includes(name)) return false;
-                            return true;
-                        },
-                        mod: {
-                            targetInRange: function(card, player, target) {
-                                if (card.storage?.xinfan_piaoyi) return true;
-                            },
-                        },
-                        chooseButton: {
-                            dialog: function(event, player) {
-                                var text, card;
-                                text = "选择使用其中一张牌";
-                                card = event.xinfan_piaoyi_cards;
-                                return ui.create.dialog(text, card, "hidden");
-                            },
-                            filter: function(button, player) {
-                                var event = _status.event.getParent();
-                                return event.filterCard(button.link, player, event);
-                            },
-                            check: function(button) {
-                                if (_status.event.getParent().type != "phase") return 1;
-                                var player = _status.event.player;
-                                if (["wugu", "zhulu_card", "yiyi", "lulitongxin", "lianjunshengyan", "diaohulishan"].includes(button.link.name)) return 0;
-                                return player.getUseValue(button.link);
-                            },
-                            backup: function(links, player) {
-                                ui.selected.cards = links;
-                                return {
-                                    selectCard: -1,
-                                    filterCard: () => false,
-                                    viewAs: {
-                                        name: get.name(links[0]),
-                                        nature: get.nature(links[0]),
-                                        cards: links,
-                                        isCard: true,
-                                        storage: {
-                                            xinfan_piaoyi: true,
-                                        },
-                                    },
-                                    popname: true,
-                                    log: false,
-                                    oncard: () => {
-                                        get.event().customArgs.
-                                        default.customSource = {
-                                            isDead: () => true,
-                                        };
-                                    },
-                                    precontent: function() {
-                                        event.result.cards = event.result.card.cards;
-                                        player.logSkill("xinfan_piaoyi");
-                                    },
-                                };
-                            },
-                            prompt: function(links, player) {
-                                return "选择" + get.translation(links[0]) + "的目标";
-                            },
-                        },
-                        ai: {
-                            fireAttack: true,
-                            respondSha: true,
-                            respondShan: true,
-                            order: 18,
-                            result: {
-                                player(player) {
-                                    if (_status.event.dying) return get.attitude(player, _status.event.dying);
-                                    return 1;
-                                },
-                            },
-                        }, 
-                    },
+	xinfan_piaoyi: piaoyi.xinfan_piaoyi,
 
-                    //星赵云
+ 				        //星赵云
  				        xinfan_qiangshi: {
                             priority:20,
                         trigger: {
@@ -11372,7 +11331,8 @@ if (player.group == 'shu') {
                             },
                         },
                     },           
- 				         //星姜维                             
+
+ 				//星姜维                             
  				xinfan_yibo: {
                         mod: {
                             targetEnabled(card, player, target, now) {
@@ -11632,7 +11592,7 @@ if (player.group == 'shu') {
                         },
                     },
 
-                  //星曹仁
+ 				//星曹仁
  				xinfan_dingjun: {
  				        audio: "sbjushou",
 						trigger: {
@@ -11711,7 +11671,7 @@ if (player.group == 'shu') {
 						},
 					},
 
-                   //星黄月英
+ 			//星黄月英
  			xinfan_lingdong: {
                 audio: "rejizhi",
                         enable: ["chooseToUse", "chooseToRespond"],
@@ -11971,8 +11931,8 @@ if (player.group == 'shu') {
                             }
                         },
                     },
- 				   
-           //星张春华
+
+            //星张春华
             xinfan_jueqin: {
         usable: 1,
         forced: true,
@@ -12061,13 +12021,13 @@ if (player.group == 'shu') {
                         },
                         sub: true,
                         sourceSkill: "xinfan_zhinian",
-                      
+
                     },
                 },
-               
+
             },
-    
- 		            //星司马懿
+
+                     //星司马懿
                      xinfan_yingshi: {
                         audio: "dcsbpingliao",
                         group: ["xinfan_yingshi_noOne","xinfan_yingshi_phaseBegin"],
@@ -12086,7 +12046,7 @@ if (player.group == 'shu') {
                         },
                         sub: true,
                         sourceSkill: "xinfan_yingshi",
-                       
+
                     },
                     ban: {
                         charlotte: true,
@@ -12096,7 +12056,7 @@ if (player.group == 'shu') {
                         },
                         sub: true,
                         sourceSkill: "xinfan_yingshi",
-                      
+
                     },
                     mark: {
                         mark: true,
@@ -12107,7 +12067,7 @@ if (player.group == 'shu') {
                         },
                         sub: true,
                         sourceSkill: "xinfan_yingshi",
-                      
+
                     },
                     phaseBegin: {
                         trigger: {
@@ -12158,7 +12118,7 @@ if (player.group == 'shu') {
                         },
                         sub: true,
                         sourceSkill: "xinfan_yingshi",
-                    
+
                     },
                 },
                 trigger: {
@@ -12173,7 +12133,7 @@ if (player.group == 'shu') {
                 },
                 forced: true,
                 popup: false,
-             
+
             },
             xinfan_chengbing: {
                 audio: "dcsbquanmou",
@@ -12206,7 +12166,7 @@ if (player.group == 'shu') {
                         },
                         sub: true,
                         sourceSkill: "xinfan_chengbing",
-                    
+
                     },
                     attack: {
                         trigger: {
@@ -12220,7 +12180,7 @@ if (player.group == 'shu') {
                         sourceSkill: "xinfan_chengbing",
                         forced: true,
                         popup: false,
-                     
+
                     },
                     damage: {
                         charlotte: true,
@@ -12230,10 +12190,10 @@ if (player.group == 'shu') {
                         },
                         sub: true,
                         sourceSkill: "xinfan_chengbing",
-                       
+
                     },
                 },
-              
+
             },
 
                     //星曹操
@@ -12270,7 +12230,7 @@ if (player.group == 'shu') {
                         },
                         sub: true,
                         sourceSkill: "xinfan_zhiyuan",
-                      
+
                     },
                     end: {
                         audio:"sbjianxiong",
@@ -12293,10 +12253,10 @@ if (player.group == 'shu') {
                         },
                         sub: true,
                         sourceSkill: "xinfan_zhiyuan",
-                        
+
                     },
                 },
-             
+
             },
             xinfan_haina: {
             audio: "sbhujia",
@@ -12348,15 +12308,14 @@ if (player.group == 'shu') {
                         },
                         sub: true,
                         sourceSkill: "xinfan_haina",
-                      
+
                     },
                 },
-              
+
             },
 
-
-            //异戒神将
-                //侠隐江湖-宇智波佐助
+//异戒神将
+//侠隐江湖-宇智波佐助
 xinfa_xiazyanhuang: {
         audio: "ext:阴阳师杀/fenbao/yjsj/juesebao/xiayuzhibozuozhu:2",
         getViewAs(player) {
@@ -12646,10 +12605,8 @@ xinfa_xiazyanhuang: {
         },
     },
 
-    
 };
 
-// 本地渲染资源不进入player.storage，结束时关闭观察器和私人面板。
 lib.onover.push(() => {
 	for (const observer of watchers.values()) observer.disconnect();
 	watchers.clear();

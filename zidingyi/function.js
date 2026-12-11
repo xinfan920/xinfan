@@ -2,6 +2,7 @@ import { lib, game, ui, get, ai, _status } from "../../../noname.js";
 
 //添加player方法
 Object.assign(lib.element.Player.prototype, {
+
 	//单机、联机下将牌、武将框或图片从this移动至另一名角色头上
 	//将要移动的物品item为player自己时，target为player自己则原地跳一下，否则自己平移出去再回来
 	//为牌（card或cards)或图片时，item平移出去然后淡出消失
@@ -14,11 +15,15 @@ Object.assign(lib.element.Player.prototype, {
 
 		// 默认值
 		let path = '';
-		let length = 200, height = 200; // 尺寸默认值
-		let x = 0, y = 0;               // 偏移默认值
-		let duration = 1000;            // 时长默认值
+		// 尺寸默认值
+		let length = 200, height = 200;         
+		// 偏移默认值
+		let x = 0, y = 0;                       
+		// 时长默认值
+		let duration = 1000;                    
 
-		let arrayCount = 0; // 用于区分第几个数组
+		// 用于区分第几个数组
+		let arrayCount = 0;             
 
 		for (const arg of args) {
 			if (get.itemtype(arg)=="player") {
@@ -32,23 +37,29 @@ Object.assign(lib.element.Player.prototype, {
 			}
 			else {
 				if (typeof arg === 'string') {
+
 					// 识别路径：包含斜杠或后缀名，且不是单纯的数字字符串
 					if (arg.includes('.') || arg.includes('/')) {
 						path = arg;
 					}
 				} else if (Array.isArray(arg)) {
+
 					// 识别数组
 					arrayCount++;
 					if (arrayCount === 1) {
+
 						// 第一个数组分配给 [长, 宽]
 						length = arg[0] ?? 200;
-						height = arg[1] ?? length; // 如果只填了一个，宽默认等于长
+						// 如果只填了一个，宽默认等于长
+						height = arg[1] ?? length;                  
 					} else if (arrayCount === 2) {
+
 						// 第二个数组分配给 [x, y]
 						x = arg[0] ?? 0;
 						y = arg[1] ?? 0;
 					}
 				} else if (typeof arg === 'number') {
+
 					// 单独的数字识别为时长
 					duration = arg;
 				}
@@ -63,6 +74,7 @@ Object.assign(lib.element.Player.prototype, {
 					var originalZIndex = player.style.zIndex;
 					player.style.position = 'relative';
 					player.style.zIndex = '9999';
+
 					// 原地弹跳动画
 					player.style.transition = 'transform 0.3s cubic-bezier(0.68, -0.55, 0.27, 1.55)';
 					player.style.transform = 'scale(1.2)';
@@ -78,8 +90,10 @@ Object.assign(lib.element.Player.prototype, {
 					}, 300);
 				}, player, player);
 			} else {
+
 				// item 是玩家，且目标不是自己：平移到目标再返回
 				game.broadcastAll(function (movingPlayer, targetPlayer, duration) {
+
 					// 保存原始状态
 					var originalTransition = movingPlayer.style.transition;
 					var originalPosition = movingPlayer.style.position;
@@ -107,6 +121,7 @@ Object.assign(lib.element.Player.prototype, {
 
 					// 在目标处停顿后返回
 					setTimeout(function () {
+
 						// 第二阶段：返回原位
 						movingPlayer.style.transition = 'transform ' + (backTime / 1000) + 's ease-in-out';
 						movingPlayer.style.transform = 'translate(0px, 0px)';
@@ -122,13 +137,16 @@ Object.assign(lib.element.Player.prototype, {
 				}, item, target, duration);
 			}
 		} else if (get.itemtype(item) == "card" || get.itemtype(item) == "cards" || (get.itemtype(item) == "player" && item !== player)) {
+
 			// 将所有情况统一为牌数组
 			let cards = [];
 			if (get.itemtype(item) == "card") {
 				cards = [item];
 			} else if (get.itemtype(item) == "cards") {
-				cards = item.slice(); // 避免直接引用原数组
+				// 避免直接引用原数组
+				cards = item.slice();             
 			} else {
+
 				// item 是其他武将（player 且不等于自己），创建一张临时虚拟牌来表现
 				let cardname = "huashen_card_" + item.name;
 				lib.card[cardname] = {
@@ -142,6 +160,7 @@ Object.assign(lib.element.Player.prototype, {
 			// 平移动画（所有客户端同步）
 			// 平移动画（所有客户端同步）
 			game.broadcastAll(function (source, target, cards, duration, x, y) {
+
 				// 获取 source 和 target 的视口矩形
 				let sourceRect = source.getBoundingClientRect();
 				let targetRect = target.getBoundingClientRect();
@@ -166,11 +185,13 @@ Object.assign(lib.element.Player.prototype, {
 
 					// 使用固定的牌宽高（104×104），也可用实际 node 尺寸动态获取
 					let cardW = 104, cardH = 104;
+
 					// 起始位置：source 中心 - 半宽/半高
 					node.style.left = (sx - cardW / 2) + "px";
 					node.style.top = (sy - cardH / 2) + "px";
 
 					document.body.appendChild(node);
+
 					// 强制回流
 					node.offsetHeight;
 
@@ -179,7 +200,8 @@ Object.assign(lib.element.Player.prototype, {
 					node.style.transitionDelay = (i * 0.08) + "s";
 
 					// 计算目标位移（相对于当前 left/top 的差值）
-					let moveX = (tx - cardW / 2) - (sx - cardW / 2); // 其实就是 tx - sx
+					// 其实就是 tx - sx
+					let moveX = (tx - cardW / 2) - (sx - cardW / 2);                
 					let moveY = (ty - cardH / 2) - (sy - cardH / 2);
 
 					node.style.transform = `translate(${moveX}px, ${moveY}px)`;
@@ -191,8 +213,10 @@ Object.assign(lib.element.Player.prototype, {
 				}
 			}, player, target, cards, duration, x, y);
 		} else {
+
 			// 图片类型（无卡牌、无玩家）
-			if (!path) return; // 无路径则跳过
+			// 无路径则跳过
+			if (!path) return;          
 			const imagePath = lib.assetURL + path;
 			if (target == player) {
 				player.playGifOL(imagePath, length, height, x, y, duration)
@@ -244,7 +268,6 @@ Object.assign(lib.element.Player.prototype, {
 		}
 	},
 
-
 	//联机在武将头像上播放gif动画(也可以传入普通图片)
 	//参数顺序必须为：图片路径、预播放的长、宽(不填则默认均为200像素)、持续时间(不填则默认2000ms)、图片相对于武将框中心的偏移量)
 	// 联机在武将头像上播放gif动画（修改版：中心对齐 + 坐标偏移）
@@ -254,31 +277,41 @@ Object.assign(lib.element.Player.prototype, {
 
 		// 默认值
 		let path = '';
-		let length = 200, height = 200; // 尺寸默认值
-		let x = 0, y = 0;               // 偏移默认值
-		let duration = 2000;            // 时长默认值
+		// 尺寸默认值
+		let length = 200, height = 200;         
+		// 偏移默认值
+		let x = 0, y = 0;                       
+		// 时长默认值
+		let duration = 2000;                    
 
-		let arrayCount = 0; // 用于区分第几个数组
+		// 用于区分第几个数组
+		let arrayCount = 0;             
 
 		for (const arg of args) {
 			if (typeof arg === 'string') {
+
 				// 识别路径：包含斜杠或后缀名，且不是单纯的数字字符串
 				if (arg.includes('.') || arg.includes('/')) {
 					path = arg;
 				}
 			} else if (Array.isArray(arg)) {
+
 				// 识别数组
 				arrayCount++;
 				if (arrayCount === 1) {
+
 					// 第一个数组分配给 [长, 宽]
 					length = arg[0] ?? 200;
-					height = arg[1] ?? length; // 如果只填了一个，宽默认等于长
+					// 如果只填了一个，宽默认等于长
+					height = arg[1] ?? length;                  
 				} else if (arrayCount === 2) {
+
 					// 第二个数组分配给 [x, y]
 					x = arg[0] ?? 0;
 					y = arg[1] ?? 0;
 				}
 			} else if (typeof arg === 'number') {
+
 				// 单独的数字识别为时长
 				duration = arg;
 			}
@@ -299,6 +332,7 @@ Object.assign(lib.element.Player.prototype, {
 				left: '50%',
 				width: length + 'px',
 				height: height + 'px',
+
 				// 使用 translate 使图片几何中心对齐头像框中心，再叠加 [x, y] 偏移
 				transform: `translate(calc(-50% + ${x}px), calc(-50% + ${y}px))`,
 				zIndex: '1000',
@@ -341,6 +375,7 @@ Object.assign(lib.element.Player.prototype, {
 			}, Math.max(0, actualDuration - 300));
 		}, imagePath, length, height, duration, x, y, player);
 	},
+
 	//联机在武将头像上播放CSS动画
 	/*func例：爆炸特效(AI提示词：以下函数实现了在玩家头像框上播放爆炸动画的效果，我现在希望你不更改函数的参数表，将此函数实现的动画效果改为……)
 	  func = function (targetPlayer) {
@@ -471,9 +506,11 @@ Object.assign(lib.element.Player.prototype, {
 			func(...targets.flat());
 		}, func, targets);
 	},
+
 	//联机切换bgm(持续时间到特定游戏时机或玩家死亡)
 	addTempBgmOL(path, expire) {
 		const player = this;
+
 		//path例："ext:一中杀/audio/End Like This.mp3"
 		game.broadcastAll((path) => {
 			_status.tempMusic = path;
@@ -482,17 +519,21 @@ Object.assign(lib.element.Player.prototype, {
 		player.addTempSkill("removeBgmOL", expire)
 		player.setStorage("removeBgmOL", path);
 	},
+
 	//联机切换背景图片(持续时间到特定游戏时机)
 	addTempBackGroundOL(path, zIndex = "0", expire) {
 		const player = this;
-		var imagePath = lib.assetURL + path;//例："/extension/一中杀/image/background/BitetheDust_yzs.gif"
+		//例："/extension/一中杀/image/background/BitetheDust_yzs.gif"
+		var imagePath = lib.assetURL + path;                                                         
+
 		// 创建一个唯一的ID来标识这个背景
 		var id = Math.random().toString(36).slice(-8);
 
 		// 2. 广播创建图片
 		game.broadcastAll((imagePath, zIndex, id) => {
 			var img = document.createElement("img");
-			img.id = id; // 给图片加上唯一标识
+			// 给图片加上唯一标识
+			img.id = id;             
 			img.src = imagePath;
 			img.style.position = "fixed";
 			img.style.left = "0";
@@ -514,24 +555,30 @@ Object.assign(lib.element.Player.prototype, {
 		player.setStorage("removeBackGroundOL", id);
 		player.addTempSkill("removeBackGroundOL", expire);
 	},
+
 	//联机更换武将图
 	changeAvatarImageOL(path) {
 		game.broadcastAll(function (current, path) {
-			if (current.node.avatar) current.node.avatar.setBackgroundImage(path); //例："extension/一中杀/image/Unbelieve_xiangzi_yzs.png"
+			//例："extension/一中杀/image/Unbelieve_xiangzi_yzs.png"
+			if (current.node.avatar) current.node.avatar.setBackgroundImage(path);                                                    
 		}, this, path)
 	},
+
 	//联机放大缩小武将框(如果游戏总人数发生变化例如召唤的话，会变回原大小)
 	scaleOL(scale = 1.0) {
 		game.broadcastAll(async function (current, scale) {
 			let numberOfPlayers = ui.arena.dataset.number;
 			const playerPositions = ui.playerPositions;
+
 			//单个人物的宽度，这里要设置玩家的实际的宽度
 			const temporaryPlayer = ui.create.div(".player", ui.arena).hide();
 			const computedStyle = getComputedStyle(temporaryPlayer);
+
 			//玩家顶部距离父容器上边缘的距离偏移的单位距离
 			const quarterHeight = (parseFloat(computedStyle.height) / 4) * scale;
 			const halfWidth = parseFloat(computedStyle.width) / 2;
 			temporaryPlayer.remove();
+
 			//列数，即假如8人场，除去自己后，上面7个人占7列
 			const columnCount = numberOfPlayers - 1;
 			const percentage = 90 / (columnCount - 1);
@@ -551,6 +598,7 @@ Object.assign(lib.element.Player.prototype, {
 			players2.forEach((value) => {
 				if (value.dataset.position == 0) return;
 				const reversedOrdinal = columnCount - value.dataset.position;
+
 				//动态计算玩家的top属性，实现拱桥的效果；只让两边的各两个人向下偏移一些
 				const top = Math.max(0, Math.round(ui.arena.dataset.number / 5) - Math.min(Math.abs(value.dataset.position - 1), Math.abs(reversedOrdinal))) * quarterHeight;
 				const selector = `#arena[data-number='${ui.arena.dataset.number}']>.player[data-position='${value.dataset.position}']`;
@@ -564,6 +612,7 @@ Object.assign(lib.element.Player.prototype, {
 			})
 		}, this, scale)
 	},
+
 	/**
 	 * 创建事件函数示例
 	 * 发动一次【苦肉】并将摸的牌作为返回值
@@ -594,6 +643,7 @@ Object.assign(lib.element.Player.prototype, {
 		}
 		return Object.keys(this.cyBuffs).some(func);
 	},
+
 	/*获取buff层数上限，形如player.getCyBuffLimit('cybuff_yanfan');
 		输入值name必选，是buff的id
 		除非你确定你清楚你在做什么，否则此函数不应被修改
@@ -612,6 +662,7 @@ Object.assign(lib.element.Player.prototype, {
 		num = game.checkMod(this, name, num, "maxCyBuffLimit", this);
 		return Math.max(0, num);
 	},
+
 	/*获取现有buff层数
 		输入值name必选
 	*/
@@ -622,6 +673,7 @@ Object.assign(lib.element.Player.prototype, {
 		}
 		return this.cyBuffs[name] ?? 0;
 	},
+
 	/*附加指定buff，形如player.addCyBuff('cybuff_yanfan',1);
 		输入值有两个，顺序不可变更：
 		buff名name，必选，要求输入的是buff对应的技能名，如cybuff_qishi或qishi
@@ -635,6 +687,7 @@ Object.assign(lib.element.Player.prototype, {
 		}
 		this.cyBuffs[name] ??= 0;
 		const addNum = Math.min(this.getCyBuffLimit(name) - this.getCyBuffNum(name), num);
+
 		//在该函数中，由于设置了false，所以不存在常规的4个时机，仅该函数时机本身
 		const next = game.createEvent("addCyBuff", false);
 		next.player = this;
@@ -650,6 +703,7 @@ Object.assign(lib.element.Player.prototype, {
 		}
 		return next;
 	},
+
 	/*移除指定buff，形如player.removeCyBuff('cybuff_yanfan','all');
 		输入值有两个，顺序不可变更：
 		name:buff名，必选，要求输入的是buff对应的技能名，如cybuff_qishi或qishi
@@ -681,6 +735,7 @@ Object.assign(lib.element.Player.prototype, {
 		}
 		return next;
 	},
+
 	/*自然流失buff
 		默认使所有可自然流失的buff流失层数
 		填入name仅流失指定buff
@@ -719,6 +774,7 @@ Object.assign(lib.element.Player.prototype, {
 		next.setContent("dampingCyBuff");
 		return next;
 	},
+
 	//刷新buff的显示
 	refreshBuff() {
 		this.cyBuffs ??= {};
@@ -730,6 +786,7 @@ Object.assign(lib.element.Player.prototype, {
 		}
 		return this;
 	},
+
 	/*检测能否添加buff
 		name:即将添加的buff名
 		type:此次添加buff的类型，默认为default
@@ -748,6 +805,7 @@ Object.assign(lib.element.Player.prototype, {
 		result = game.checkMod(this, name, type, result, "canAddCyBuff", this);
 		return !!result;
 	},
+
 	/*检测能否失去buff
 		name:即将失去的buff名
 		type:此次添加buff的类型，默认为default，[natural自然失去, default默认失去, special特殊失去]
@@ -766,6 +824,7 @@ Object.assign(lib.element.Player.prototype, {
 		result = game.checkMod(this, name, type, result, "canRemoveCyBuff", this);
 		return !!result;
 	},
+
 	/*净化
 		使指定debuff减少指定层数
 		num：减少debuff层数，填入all则为全部净化
@@ -774,6 +833,7 @@ Object.assign(lib.element.Player.prototype, {
 	clearCyBuff(num = 1, name = "all") {
 		return this.purgeCyBuff(num, name, "debuff");
 	},
+
 	/*驱散
 		使指定buff减少指定层数
 		num：减少buff层数，填入all则为全部驱散
@@ -782,6 +842,7 @@ Object.assign(lib.element.Player.prototype, {
 	cutCyBuff(num = 1, name = "all") {
 		return this.purgeCyBuff(num, name, "buff");
 	},
+
 	/*清除
 		使指定buff和debuff减少指定层数
 		num：减少buff层数，填入all则为全部清除
@@ -832,6 +893,7 @@ Object.assign(lib.element.Player.prototype, {
 		next.setContent("purgeCyBuff");
 		return next;
 	},
+
 	/*获得随机一项buff
 		list: 可随机的buff列表
 		num：默认为1，获得的buff层数，可传入function函数来实现不同buff不同层数
@@ -859,13 +921,16 @@ Object.assign(lib.element.Player.prototype, {
 	addCyyuanqi(num, source) {
 		var player = this;
 		var next = game.createEvent("addCyyuanqi");
+
 		//player
 		next.player = this;
+
 		//num
 		if (typeof num == "number") {
 			if (num <= 0) next.num = 0;
 			next.num = num;
 		} else next.num = 1;
+
 		//source
 		if (typeof source == "string") {
 			if (source != "nosource") next.source = player;
@@ -874,21 +939,26 @@ Object.assign(lib.element.Player.prototype, {
 			if (source != undefined) next.source = source;
 			else next.source = player;
 		}
+
 		//content
 		next.setContent("addCyyuanqi");
 		return next;
 	},
+
 	//扣除元气
 	loseCyyuanqi(num, source) {
 		var player = this;
 		var next = game.createEvent("loseCyyuanqi");
+
 		//player
 		next.player = this;
+
 		//num
 		if (typeof num == "number") {
 			if (num <= 0) next.num = 0;
 			else next.num = num;
 		} else next.num = 1;
+
 		//source
 		if (typeof source == "string") {
 			if (source != "nosource") next.source = player;
@@ -897,10 +967,12 @@ Object.assign(lib.element.Player.prototype, {
 			if (source != undefined) next.source = source;
 			else next.source = player;
 		}
+
 		//content
 		next.setContent("loseCyyuanqi");
 		return next;
 	},
+
 	//读取目标元气数量
 	countCyyuanqi() {
 		if (!this.storage.cy_yuanqi) return 0;
@@ -993,6 +1065,7 @@ Object.assign(lib.element.Player.prototype, {
 		});
 		return next;
 	},
+
 	/*
 	用于更新吟唱剩余回合数的函数，形如player.updateCountDown();
 	输入值link不是必选，无输入的情况下默认更新所有的吟唱效果
@@ -1048,6 +1121,7 @@ Object.assign(lib.element.Player.prototype, {
 			}, () => 1);
 		}
 	},
+
 	//清除吟唱效果
 	async clearCountDown(link) {
 		if (Array.isArray(link)) {
@@ -1066,6 +1140,7 @@ Object.assign(lib.element.Player.prototype, {
 		});
 		return next;
 	},
+
 	/*
 	执行对应的吟唱效果
 	除非你确定你清楚你在做什么，否则此函数不应被修改或调用
@@ -1093,11 +1168,12 @@ Object.assign(lib.element.Player.prototype, {
 					await result;
 				}
 			} catch (error) {
-				console.error("Error:", error);
+				;
 			}
 		});
 		return next;
 	},
+
 	//刷新吟唱标记
 	refreshCountDown() {
 		this.cy_countDowns ??= [];
@@ -1109,6 +1185,7 @@ Object.assign(lib.element.Player.prototype, {
 		}
 		return this;
 	},
+
 	/*判断是否持有咏唱
 		传入function方法来判断是否持有符合条件的咏唱
 		eg:持有tag包含"refresh"的咏唱
@@ -1152,6 +1229,7 @@ Object.assign(lib.element.Player.prototype, {
 		this.refreshGathering();
 		return item;
 	},
+
 	//更新蓄势剩余牌数
 	updateGathering(link) {
 		this.cy_Gatherings ??= [];
@@ -1175,6 +1253,7 @@ Object.assign(lib.element.Player.prototype, {
 			this.refreshGathering();
 		}
 	},
+
 	//执行蓄势效果
 	executeGathering(link) {
 		const next = game.createEvent("executeGathering");
@@ -1188,11 +1267,12 @@ Object.assign(lib.element.Player.prototype, {
 					await result;
 				}
 			} catch (error) {
-				console.error("Error:", error);
+				;
 			}
 		});
 		return next;
 	},
+
 	//刷新蓄势标记
 	refreshGathering() {
 		this.cy_Gatherings ??= [];
@@ -1204,6 +1284,7 @@ Object.assign(lib.element.Player.prototype, {
 		}
 		return this;
 	},
+
 	/*判断是否持有蓄势
 		传入function方法来判断是否持有符合条件的蓄势
 		eg:持有tag包含"refresh"的蓄势
@@ -1213,12 +1294,12 @@ Object.assign(lib.element.Player.prototype, {
 		this.cy_Gatherings ??= [];
 		return this.cy_Gatherings.some(func);
 	},
-	
+
 	//-----------通灵召唤------------//
 	//通灵召唤，来自于《太古天体》扩展，感谢作者“沐如风晨”
 	tgtt_dytonglingzhaohuanInit(name) {
 		if (!name || !get.character(name)) {
-			console.warn("传的什么牛魔");
+			;
 			return;
 		}
 		const next = game.createEvent("tgtt_dytonglingzhaohuanInit");
@@ -1231,6 +1312,7 @@ Object.assign(lib.element.Player.prototype, {
 
 //添加事件函数
 Object.assign(lib.element.content, {
+
 	/**
 	 * 创建事件函数示例
 	 * 发动一次【苦肉】并将摸的牌作为返回值
@@ -1255,6 +1337,7 @@ Object.assign(lib.element.content, {
 		}
 		await event.trigger(event.name);
 	},
+
 	//失去buff
 	async removeCyBuff(event, trigger, player) {
 		const { num, cyBuff, allRemove, type, log } = event;
@@ -1273,6 +1356,7 @@ Object.assign(lib.element.content, {
 		}
 		await event.trigger(event.name);
 	},
+
 	//流失buff
 	async dampingCyBuff(event, trigger, player) {
 		const { dampingList: list, cyBuffs } = event;
@@ -1282,6 +1366,7 @@ Object.assign(lib.element.content, {
 			});
 		}
 	},
+
 	//清除buff
 	async purgeCyBuff(event, trigger, player) {
 		const { clearList: list, cyBuffs, type } = event;
@@ -1306,6 +1391,7 @@ Object.assign(lib.element.content, {
 		if (player.storage.cy_yuanqi >= 5) event.finish();
 		("step 1");
 		if (event.num <= 0) return;
+
 		//元气上限为5，非常暴力的写法~
 		if (5 - player.storage.cy_yuanqi <= 0) event.finish();
 		if (event.num >= 5 - player.storage.cy_yuanqi) event.num = 5 - player.storage.cy_yuanqi;
@@ -1315,6 +1401,7 @@ Object.assign(lib.element.content, {
 		game.log(player, "获得了", event.num, "<font color='orange'>元气</font>");
 		player.syncStorage("cy_yuanqi");
 	},
+
 	//扣除元气
 	loseCyyuanqi() {
 		"step 0";
@@ -1328,6 +1415,7 @@ Object.assign(lib.element.content, {
 		game.log(player, "扣除了", event.num, "<font color='orange'>元气</font>");
 		player.syncStorage("cy_yuanqi");
 	},
+
 	//-----------通灵召唤------------//
 	//通灵召唤，来自于《太古天体》扩展，感谢作者“沐如风晨”（该代码由萌佬完成）
 	async tgtt_dytonglingzhaohuanInit(event, trigger, player) {
@@ -1347,6 +1435,7 @@ Object.assign(lib.element.content, {
 			ui.arena.setNumber(targets.length + 1);
 			const fellow = game.addFellow(parseInt(player.dataset.position) + 1, name);
 			fellow.gain(get.cards(4));
+
 			//*fellow.identity = (() => {
 			//if (get.zhu(player) === player && player.identity.startsWith("zhu")) return "zhong" + player.identity.slice(3);
 			//return player.identity;
@@ -1358,11 +1447,12 @@ Object.assign(lib.element.content, {
 			fellow.addSkill("tgtt_dytonglingzhaohuan_kongzhi");
 			fellow.addSkill("tgtt_dytonglingzhaohuan_identity");
 			fellow.markSkillCharacter("tgtt_dytonglingzhaohuan_master", player, "通灵召唤", "由" + get.translation(player) + "召唤");
-			//if (player == game.me) {
-			//fellow.setIdentity(fellow.identity);
-			//fellow.node.identity.classList.remove("guessing");
-			//fellow.fanfixed = true;
-			//}
+
+		//if (player == game.me) {
+		//fellow.setIdentity(fellow.identity);
+		//fellow.node.identity.classList.remove("guessing");
+		//fellow.fanfixed = true;
+		//}
 		}
 		if (get.mode() == "guozhan") {
 			player.tgtt_dytonglingzhaohuan_fellow.changeCharacter([player.tgtt_dytonglingzhaohuan_fellow.name, "tgtt_jzunknown"]);
@@ -1376,6 +1466,7 @@ Object.assign(lib.element.Card.prototype, {});
 
 //添加get方法
 Object.assign(get, {
+
 	/*获取buff收益
 		①buff默认收益写法为：
 			cybuff_xxx: {
@@ -1450,6 +1541,7 @@ Object.assign(get, {
 		eff *= get.sgnAttitude(viewer, target);
 		return eff;
 	},
+
 	//获取buff类型
 	//默认返回值为buff[name]持有的info.buffType的键值，一般为buff和debuff
 	//填入第二个参数true获取子类别，既info.subBuffTypes的键值，比如增益[increase]，异常[abnormal]；返回值为数组
@@ -1479,6 +1571,7 @@ Object.assign(get, {
 		}
 		return info.buffType;
 	},
+
 	//获取吟唱收益
 	cdValue(item, player) {
 		player ??= get.player();
@@ -1491,8 +1584,10 @@ Object.assign(get, {
 
 //添加game方法
 Object.assign(game, {
+
 	//联机播放BGM(默认不循环)
 	playBgmOL(path, loop = false) {
+
 		//path例："ext:一中杀/audio/Zoltraak.mp3"
 		if (!loop) {
 			game.broadcastAll((path) => {
@@ -1510,12 +1605,15 @@ Object.assign(game, {
 			}, { once: true });
 		}, path);
 	},
+
 	//联机播放图片，允许图片从屏幕外移入
 	playImageOL(path, zIndex = "0", duration = 0, pos) {
+
 		// 预处理 pos
 		if (pos && !Array.isArray(pos)) {
 			pos = [pos];
 		}
+
 		// 简单过滤对向冲突
 		if (pos && pos.length >= 2) {
 			if ((pos.contains('left') && pos.contains('right')) || (pos.contains('up') && pos.contains('down'))) {
@@ -1576,17 +1674,23 @@ Object.assign(game, {
 			}, duration);
 		}, path, duration, zIndex, pos);
 	},
+
 	//联机播放视频
 	playVideoOL(path, zIndex = "9999", loop = false) {
 		game.broadcastAll((path, zIndex, loop) => {
 			var video = document.createElement("VIDEO");
 			video.className = "anime";
 			Object.assign(video, {
-				src: lib.assetURL + path,//例："/extension/一中杀/image/background/SSF_Nightmare_yzs_start.MP4"
-				autoplay: true,//准备就绪后自动播放
-				loop: loop,//是否循环播放(默认只播放一次)
-				muted: false,//是否静音
-				preload: true,//是否提前加载
+				//例："/extension/一中杀/image/background/SSF_Nightmare_yzs_start.MP4"
+				src: lib.assetURL + path,                                                                 
+				//准备就绪后自动播放
+				autoplay: true,           
+				//是否循环播放(默认只播放一次)
+				loop: loop,                 
+				//是否静音
+				muted: false,      
+				//是否提前加载
+				preload: true,        
 			})
 			Object.assign(video.style, {
 				position: "fixed",
@@ -1597,9 +1701,12 @@ Object.assign(game, {
 				objectFit: "cover",
 				minWidth: "100vw",
 				minHeight: "100vh",
-				opacity: "0",//透明度
-				pointerEvents: "none",//不阻挡点击事件
-				zIndex: zIndex,//图层默认为最上方
+				//透明度
+				opacity: "0",     
+				//不阻挡点击事件
+				pointerEvents: "none",         
+				//图层默认为最上方
+				zIndex: zIndex,          
 				transition: "opacity 0.5s ease-out",
 			})
 			if (!loop) {
@@ -1607,13 +1714,15 @@ Object.assign(game, {
 					video.style.opacity = "0";
 					setTimeout(() => {
 						document.body.removeChild(video);
-					}, 1000)//播放完毕1s后移除视频
+					//播放完毕1s后移除视频
+					}, 1000)             
 				})
 			}
 			document.body.appendChild(video);
 			setTimeout(() => {
 				video.style.opacity = "1";
-			}, 50)//50ms后设置视频为可见(防止未加载完毕导致闪屏)
+			//50ms后设置视频为可见(防止未加载完毕导致闪屏)
+			}, 50)                           
 		}, path, zIndex, loop);
 	},
 });

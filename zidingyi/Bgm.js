@@ -2,6 +2,7 @@
 
 /** @type {Record<string, Skill>} */
 const Bgms = {
+
 	//背景音乐
 	_Bgm: {
 		priority: 20,

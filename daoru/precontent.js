@@ -3,12 +3,15 @@ import { lib, game, ui, get, ai, _status } from '../../../noname.js';
 //扩展预代码-大部分文件都在此处导入游戏
 export async function precontent() {
 	lib.init.css(lib.assetURL + "extension/阴阳师杀/fenbao/yys", "style");
+
 	//武将评级
 	lib.arenaReady.push(function () {
+
 		//至臻
 		const pj_prestige = [
 			"xinfan_xiuluoguitongwan","xinfan_tianyuyuzhan","xinfan_wunvzhiyuan"
 		];
+
 		//传说 SSS
 		var pj_sss = [
 			"xinfan_shenduobaqidashe","xinfan_dishitian","xinfan_chulingshanfeng","xinfan_xunxiangxing","xinfan_zhuiyueshen","xinfan_huiyeji",
@@ -16,6 +19,7 @@ export async function precontent() {
 			"xinfan_liegaoshun","xinfan_xingjiangwei","xinfan_xingsimayi","xinfan_xingcaocao","xinfan_xinghuangyueying","xinfan_xingyuji",
 			"xinfan_xiayuzhibozuozhu","xinfan_xingzhouxuan",
 		];
+
 		//史诗 SS
 		var pj_ss = [
 			"xinfan_liexvshu","xinfan_lingluyuqian","xinfan_guitongwan","xinfan_xunsenxiaolunan","xinfan_yuanlaiguang",
@@ -26,11 +30,13 @@ export async function precontent() {
 			"xinfan_xingzhonghui","xinfan_xingfeiyi","xinfan_xingtongyuan","xinfan_xingzhugeguo","xinfan_xingzhaoyun",
 			"xinfan_xingxushi","xinfan_xingxiahoushi","xinfan_xingcaiwenji",
 		];
+
 		//精品 S
 		var pj_s = [
             "xinfan_longjue","xinfan_tianrenjianxinguiqie","xinfan_mengshanbaizangzhu","xinfan_guiwangjiutuntongzi","xinfan_xingwangyi",
             "xinfan_huangkulou","xinfan_xiaolanghuangchuanzhizhu","xinfan_daoheshenyuzhuanjing","xinfan_lieguanyu","xinfan_geye",
 		];
+
 		//平凡
 		var pj_a = [
 			"xinfan_qianji","xinfan_shenqihuang","xinfan_xinyouquanshen","xinfan_fuguqingji","xinfan_jinnaluo","xinfan_guiqie",
@@ -57,6 +63,7 @@ export async function precontent() {
 			if (!lib.config.show_rarity) return;
 			const intro = button.node.intro;
 			intro.classList.add("showintro");
+
 			// 与 REACGN 的至臻外观一致，直接设置标签样式以支持不同选将布局。
 			intro.style.fontFamily = "yuanli";
 			intro.style.fontSize = "16px";
@@ -80,24 +87,29 @@ export async function precontent() {
 			lib.rank.rarity.junk.push(pj_a[i]);
 		}
 	});
-	//武将包导入
-	await import("../fenbao/yys/index.js");//武将包：阴阳师
 
-	
+	//武将包导入
+	//武将包：阴阳师
+	await import("../fenbao/yys/index.js");         
+
 	//卡牌包导入
 	//await import("../kapai/index.js");
-	
 	//自定义机制/函数导入
 	//自定义函数
 	await import("../zidingyi/function.js");
+
 	//导入自定义设置
 	await import("../zidingyi/settle.js");
+
 	//导入全局技能
 	await import("../zidingyi/globalSkill.js");
+
 	//导入Yuhun
 	await import("../zidingyi/Yuhun.js");
-    //导入Bgm
+
+	//导入Bgm
 	await import("../zidingyi/Bgm.js");
-	//导入其他机制格式相同
-	//await import("../assets/xxx.js");
+
+//导入其他机制格式相同
+//await import("../assets/xxx.js");
 }

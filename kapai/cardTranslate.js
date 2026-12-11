@@ -1,6 +1,7 @@
 import { lib, game, ui, get, ai, _status } from "../../../../noname.js";
 
 const translates = {
+
 	//卡包包名翻译
 	// `${packName}_card_config`
 	betaCards_card_config: "衍生卡牌包",

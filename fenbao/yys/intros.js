@@ -2,12 +2,13 @@ import { lib, game, ui, get, ai, _status } from "../../../../noname.js";
 
 //武将介绍
 const characterIntros = {
-	
+
 };
 
 //武将称号
 const characterTitles = {
-    //cyhycq_zhulianaige_meilu:"珠泪哀歌",
+
+//cyhycq_zhulianaige_meilu:"珠泪哀歌",
 };
 
 //同名替换
