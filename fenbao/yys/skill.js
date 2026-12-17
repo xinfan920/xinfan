@@ -8756,7 +8756,7 @@ xinfan_xianzhen: {
             check(event, player) {
                 if (get.type2(event.card) == "basic" && event.player != player && get.attitude(player, event.player) < 0){
                     return true;
-                }else if (event.card.name != "sha" && event.player == player get.attitude(player, event.player) > 0){
+                }else if (event.card.name != "sha" && event.player == player && get.attitude(player, event.player) > 0){
                     return true;
                 }else if (get.type(event.card) == "trick" && event.card.name != "shandian" && event.card.name != "tiesuo" && event.card.name != "jiedao"){
                     return true;
