@@ -4,6 +4,17 @@ import { lib, game, ui, get, ai, _status } from "../../../../noname.js";
 const translates = {
 
 //阴阳师    
+xinfan_keshiming: "刻世命",
+xinfan_keshiming_character_config: "刻世命",
+xinfan_xinjie: "心界",
+xinfan_xinjie_save: "心界",
+xinfan_xinjie_info: "每轮开始时，你可以记录一名未记录的角色。其对其他角色造成的伤害将令该角色体力降至0或更低时，取消此次伤害并移除伤害来源的记录。",
+xinfan_wujie: "無界",
+xinfan_wujie_info: "你或任一“心界”记录角色的回合开始时，除你及所有已记录角色外，其余角色调离至当前回合结束，然后你摸场上角色数量张牌。调离期间角色隐藏，视为移出游戏。",
+xinfan_kebei: "刻碑",
+xinfan_kebei_pending: "刻碑",
+xinfan_kebei_info: "每回合限一次，一名角色受到伤害时，你可将本次伤害改为其下次受到伤害时叠加。",
+
 xinfan_shenqihuang: "神启荒",
 xinfan_qishenqi: '神启',
 xinfan_qishenqi_info: '锁定技，每轮游戏开始时，所有角色移除其以此法记录的牌名，获得一张对应的牌。然后你为所有角色分配一张牌名令其记录之。',
@@ -521,7 +532,7 @@ xinfan_yongjue_info: '出牌阶段内/当你成为其他角色使用牌的目标
 xinfan_liewolongzhugeliang: "烈卧龙诸葛",
 xinfan_liangtianshu: '天数',
 xinfan_liangtianshu_backup: '天数',
-xinfan_liangtianshu_info: '牌堆顶前2X张牌始终仅对你可见并映射至手牌，你可以将这些牌视为手牌使用或打出且无距离限制（X为游戏轮数）。',
+xinfan_liangtianshu_info: '牌堆顶前7张牌始终仅对你可见，每回合一次，你可以使用其中一张。',
 xinfan_liangqihe: '气合',
 xinfan_liangqihe_fire: '火焰',
 xinfan_liangqihe_info: '出牌阶段限一次，你可以依次展示你的一张手牌和牌堆顶的一张牌，并令一名其他角色展示一张手牌。然后你获得以此法展示的牌，分配X点火焰伤害，再摸X张牌（X为牌堆顶和其他角色展示的牌中，与你展示牌颜色相同的牌数，不计你展示的牌，至多为2）。',

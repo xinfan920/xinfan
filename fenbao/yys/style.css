@@ -110,3 +110,7 @@
 	33% { background-image: url("tubiao/yeyan2.png"); }
 	66% { background-image: url("tubiao/yeyan3.png"); }
 }
+.player.xinfan-wujie-hidden {
+    opacity: 0 !important;
+    pointer-events: none !important;
+}

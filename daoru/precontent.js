@@ -17,7 +17,7 @@ export async function precontent() {
 			"xinfan_shenduobaqidashe","xinfan_dishitian","xinfan_chulingshanfeng","xinfan_xunxiangxing","xinfan_zhuiyueshen","xinfan_huiyeji",
 			"xinfan_liezhangjiao","xinfan_lieliuhong","xinfan_liehuanggai","xinfan_liezhaoyun","xinfan_liejiangwei",
 			"xinfan_liegaoshun","xinfan_xingjiangwei","xinfan_xingsimayi","xinfan_xingcaocao","xinfan_xinghuangyueying","xinfan_xingyuji",
-			"xinfan_xiayuzhibozuozhu","xinfan_xingzhouxuan",
+			"xinfan_xiayuzhibozuozhu","xinfan_xingzhouxuan","xinfan_xingluxun",
 		];
 
 		//史诗 SS
@@ -28,7 +28,7 @@ export async function precontent() {
 			"xinfan_yinfanhuiyeji","xinfan_fengyangjun","xinfan_bujianyue","xinfan_xingsunluban","xinfan_xingzhoucang",
 			"xinfan_beimihu","xinfan_liezhugeliang","xinfan_liecaocao","xinfan_liezhangliao","xinfan_liewolongzhugeliang",
 			"xinfan_xingzhonghui","xinfan_xingfeiyi","xinfan_xingtongyuan","xinfan_xingzhugeguo","xinfan_xingzhaoyun",
-			"xinfan_xingxushi","xinfan_xingxiahoushi","xinfan_xingcaiwenji",
+			"xinfan_xingxushi","xinfan_xingxiahoushi","xinfan_xingcaiwenji","xinfan_keshiming",
 		];
 
 		//精品 S

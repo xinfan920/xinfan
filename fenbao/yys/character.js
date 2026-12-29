@@ -3,6 +3,8 @@ import { lib, game, ui, get, ai, _status } from "../../../../noname.js";
 const characters = {
 
 //阴阳师
+//刻世命
+xinfan_keshiming: ["male", "qun",4,["xinfan_xinjie","xinfan_wujie","xinfan_kebei"], ["ext:阴阳师杀/fenbao/yys/juesebao/keshiming/xinfan_keshiming.jpg"]],
 //神启荒
 xinfan_shenqihuang: ["male", "qun",4,["xinfan_qishenqi","xinfan_qimingding","xinfan_qixinggui"], ["ext:阴阳师杀/fenbao/yys/juesebao/shenqihuang/xinfan_shenqihuang.jpg"]],
 
